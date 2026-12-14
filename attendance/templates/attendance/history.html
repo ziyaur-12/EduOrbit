@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Attendance</h1>
+{% if perms.attendance.add_attendance %}<p class="actions"><a class="button" href="{% url 'bulk' %}">Class attendance</a><a class="ghost"  href="{% url 'mark' %}">Mark attendance</a></p>{% endif %}
+<h2>Attendance history</h2>
+<p>{% if family_view %}Choose dates to see attendance records.{% else %}Filter saved records by class, student or date range.{% endif %}</p>
+{% include 'filters.html' %}
+<h2>Present {{ present }} · Absent {{ absent }}</h2>
+{% for mark in marks %}
+<article>{{ mark.student.roll_number }} · {{ mark }}
+{% if perms.attendance.change_attendance %}<a href="{% url 'edit_mark' mark.pk %}">Edit</a>{% endif %}
+</article>
+{% empty %}No marks found.{% endfor %}
+{% endblock %}

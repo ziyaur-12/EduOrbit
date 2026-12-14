@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Class attendance</h1>
+<form method="get" class="filters">{{ form.as_p }}<button>Load class</button></form>
+{% if course %}
+<h2>{{ course }} · {{ day }}</h2>
+{% if rows %}
+<form method="post" id="roster">
+{% csrf_token %}
+<input type="hidden" name="course" value="{{ course.pk }}">
+<input type="hidden" name="section" value="{{ form.section.value|default:'' }}">
+<input type="hidden" name="date"  value="{{ day|date:'Y-m-d' }}">
+<div class="actions">
+<button type="button" class="ghost" data-mark="P">Mark all present</button>
+<button type="button" class="ghost" data-mark="A">Mark all absent</button>
+</div>
+{% for student,status in rows %}
+<fieldset><legend>{{ student.roll_number }} · {{ student }}{% if student.section %} · {{ student.section }}{% endif %}</legend>
+<label><input type="radio" required name="status_{{ student.pk }}" value="P" {% if status == 'P' %}checked{% endif %}>Present</label>
+<label><input type="radio" required name="status_{{ student.pk }}" value="A" {% if status == 'A' %}checked{% endif %}>Absent</label>
+</fieldset>
+{% endfor %}
+<button>Save attendance</button>
+</form>
+<script>
+const roster = document.getElementById('roster');
+roster.querySelectorAll('[data-mark]').forEach(button => {
+    button.addEventListener('click', () => {
+        roster.querySelectorAll('input[type=radio]').forEach(input => {
+            if (input.value === button.dataset.mark) input.checked = true;
+        });
+    });
+});
+</script>
+{% else %}<p>No students enrolled in this class.</p>{% endif %}
+{% endif %}
+{% endblock %}

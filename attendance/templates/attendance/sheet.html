@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Monthly attendance sheet</h1>
+<form method="get" class="filters">{{ form.as_p }}
+<button>View sheet</button><button name="export" value="csv">Export CSV</button>
+<a href="{% url 'sheet' %}">Reset</a></form>
+{% if month %}
+<h2>{{ month|date:"F Y" }} · {{ rows|length }} students</h2>
+<p>P = Present · A = Absent · A dash means no attendance recorded.</p>
+{% if rows %}
+<div class="scroll" tabindex="0"><table class="sheet">
+<thead><tr><th>Student</th><th>Roll number</th><th>Class</th><th>Section</th><th>Present</th><th>Absent</th>
+{% for day in days %}<th>{{ day }}</th>{% endfor %}</tr></thead>
+<tbody>{% for student,cells,present,absent in rows %}
+<tr><th scope="row">{{ student.name }}</th><td>{{ student.roll_number }}</td><td>{{ student.course }}</td><td>{{ student.section|default:"—" }}</td><td>{{ present }}</td><td>{{ absent }}</td>
+{% for cell in cells %}<td class="{{ cell }}">{{ cell|default:"—" }}</td>{% endfor %}</tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p>No students match this selection.</p>{% endif %}
+{% endif %}
+{% endblock %}
