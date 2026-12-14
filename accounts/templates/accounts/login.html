@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Sign in</h1>
+<p>Use your Student Portal account to continue.</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p>{{ form.username.label_tag }}{{ form.username.errors }}{{ form.username }}</p>
+    <div class="password-label">{{ form.password.label_tag }}<a href="{% url 'password_reset' %}">Forgot password?</a></div>
+    {{ form.password.errors }}{{ form.password }}
+    <button>Sign in</button>
+</form>
+<p class="join">Need an account? Contact your school administrator.</p>
+{% endblock %}

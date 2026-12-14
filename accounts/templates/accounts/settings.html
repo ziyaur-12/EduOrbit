@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{% if password %}Change password{% else %}Settings{% endif %}</h1>
+{% if user.profile.must_change_password %}<p>Replace your temporary password to continue.</p>{% endif %}
+<p>Signed in as {{ user.username }}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Save</button></form>
+{% if password %}<a href="{% url 'settings' %}">Back to settings</a>
+{% else %}<a href="{% url 'password' %}">Change password</a>{% endif %}
+{% endblock %}

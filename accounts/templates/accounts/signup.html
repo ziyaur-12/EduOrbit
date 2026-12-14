@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ profile.get_role_display }} login</h1>
+{% if account %}<p>Give the username and temporary password privately to the account holder. They must change the password at first sign-in.</p>
+{% else %}<p>Manage assignments for {{ profile.user.username }}</p>{% endif %}
+<form method="post">{% csrf_token %}
+{{ links.as_p }}
+{{ account.as_p }}
+<button>Save</button> <a href="{% url 'directory' %}">Cancel</a>
+</form>
+{% endblock %}

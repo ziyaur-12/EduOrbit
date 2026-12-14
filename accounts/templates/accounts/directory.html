@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>School accounts</h1>
+<p>You are signed in as an administrator. Creating an account keeps you signed in. Sign out before using a new account on this device.</p>
+<div class="actions">
+<a class="button" href="{% url 'provision' 'student' %}">Create student account</a>
+<a class="button" href="{% url 'provision' 'parent' %}">Create parent account</a>
+<a class="button" href="{% url 'provision' 'teacher' %}">Create teacher account</a>
+</div>
+<div class="catalog">
+{% for profile in profiles %}
+<article><strong>{{ profile.user.username }}</strong>
+<p>{{ profile.get_role_display }} · {{ profile.user.is_active|yesno:"Active,Inactive" }}</p>
+{% if profile.role == 'teacher' %}{{ profile.teacher|default:"Unlinked" }} · {{ profile.classes.all|join:", " }}
+{% elif profile.role == 'student' %}{{ profile.student|default:"Unlinked" }} {{ profile.student.roll_number }}
+{% else %}{% for child in profile.children.all %}<p>{{ child }} · {{ child.roll_number }}</p>{% endfor %}{% endif %}
+<p><a href="{% url 'links' profile.pk %}">Manage assignments</a></p>
+<form class="logout" method="post" action="{% url 'toggle' profile.pk %}">{% csrf_token %}
+<button class="ghost">{{ profile.user.is_active|yesno:"Deactivate,Activate" }}</button></form>
+</article>
+{% empty %}<p>No logins issued yet.</p>{% endfor %}
+</div>
+{% endblock %}
