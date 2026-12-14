@@ -2,6 +2,7 @@
     const key = 'eduorbit.theme';
     const system = window.matchMedia('(prefers-color-scheme: dark)');
     const root = document.documentElement;
+    const next = {system: 'light', light: 'dark', dark: 'system'};
     let preference = 'system';
 
     function apply(value) {
@@ -10,7 +11,9 @@
             ? (system.matches ? 'dark' : 'light') : preference;
         root.dataset.preference = preference;
         const picker = document.getElementById('theme');
-        if (picker) picker.value = preference;
+        if (picker) {
+            picker.setAttribute('aria-label', 'Theme: ' + preference + '. Switch to ' + next[preference]);
+        }
     }
 
     // Resolve the palette before the stylesheet paints the page.
@@ -22,10 +25,10 @@
     });
     document.addEventListener('DOMContentLoaded', () => {
         const picker = document.getElementById('theme');
-        picker.value = preference;
-        picker.parentElement.hidden = false;
-        picker.addEventListener('change', () => {
-            apply(picker.value);
+        apply(preference);
+        picker.hidden = false;
+        picker.addEventListener('click', () => {
+            apply(next[preference]);
             try { localStorage.setItem(key, preference); } catch {}
         });
     });

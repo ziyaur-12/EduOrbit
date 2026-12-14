@@ -86,5 +86,4 @@ footer .button { background:var(--pink); color:#121117 }
 @media(max-width:420px) {
   .landing .top .ghost { padding:8px 10px }
   .landing .top .brand { font-size:17px }
-  .landing .theme-picker select { font-size:14px; padding-left:28px }
 }

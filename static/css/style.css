@@ -238,9 +238,10 @@ fieldset label { display:inline-block; margin:4px 12px 4px 0; cursor:pointer }
   .banner-controls:not([hidden]) { margin-top:8px }
 }
 
-.theme-picker { position:relative; margin:0 0 0 auto; flex:none }
-.theme-picker svg { position:absolute; top:50%; transform:translateY(-50%); left:11px; pointer-events:none }
-.theme-picker select { cursor:pointer; font-size:14px; padding:10px 6px 10px 36px; min-height:44px; border-color:var(--line) }
+.theme-picker { margin-left:auto; flex:none; width:44px; height:44px; padding:0; border-radius:50%; color:var(--ink); background:transparent }
+.theme-picker[hidden] { display:none }
+.theme-picker:hover { background:var(--mist) }
+.theme-picker svg { width:22px; height:22px }
 .theme-picker [data-icon] { display:none }
 [data-preference=system] [data-icon=system],
 [data-preference=light] [data-icon=light],
@@ -266,8 +267,6 @@ nav [aria-current],.cards a::after { color:#121117 }
 @media(max-width:540px) {
   .cards a:not(:has(b)) { padding-right:38px }
   .top .brand { font-size:18px }
-  .theme-picker select { font-size:16px; padding-left:32px }
-  .theme-picker svg { left:8px }
 }
 
 @media(max-width:720px) {
