@@ -1,0 +1,32 @@
+{% load static %}
+<section class="showcase" aria-label="Explore EduOrbit" aria-roledescription="carousel">
+  <div class="slides" aria-live="polite" aria-atomic="true">
+    <div class="slide" role="group" aria-label="1 of 3">
+      <img src="{% static 'images/orbit.svg' %}" alt="" width="480" height="280">
+      <div class="headline">Your school,<br>one portal.</div>
+      <p>Students, families and teachers each get a dashboard of their own.</p>
+    </div>
+    <div class="slide" role="group" aria-label="2 of 3" hidden>
+      <img src="{% static 'images/calendar.svg' %}" alt="" width="480" height="280">
+      <div class="headline">Every day<br>counts.</div>
+      <p>Check present and absent days on your monthly attendance calendar.</p>
+    </div>
+    <div class="slide" role="group" aria-label="3 of 3" hidden>
+      <img src="{% static 'images/summary.svg' %}" alt="" width="480" height="280">
+      <div class="headline">A closer look<br>at attendance.</div>
+      <p>Choose a date range to view your attendance report or download a copy.</p>
+    </div>
+  </div>
+  <div class="banner-controls" hidden>
+    <button type="button" class="arrow" aria-label="Previous slide" data-step="-1">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+    </button>
+    <button type="button" class="dot" aria-label="School portal" aria-current="true"></button>
+    <button type="button" class="dot" aria-label="Attendance calendar"></button>
+    <button type="button" class="dot" aria-label="Attendance reports"></button>
+    <button type="button" class="arrow" aria-label="Next slide" data-step="1">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+    </button>
+  </div>
+</section>
+<script src="{% static 'js/banner.js' %}" defer></script>

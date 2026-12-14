@@ -183,14 +183,40 @@ fieldset label { display:inline-block; margin:4px 12px 4px 0; cursor:pointer }
 .sheet .P { color:#165741; background:#def7ea }
 .sheet .A { color:#961d33; background:#ffebef }
 @media(max-width:540px) { .session { width:100%; justify-content:space-between } }
-.signin-art .collage { margin:0 auto; width:92% }
-.signin-art .swirl { width:22%; top:-24%; right:5% }
 .password-field { position:relative }
 .password-field input { padding-right:52px }
 #toggle-password { position:absolute; right:3px; top:50%; transform:translateY(-50%); width:44px; height:44px; padding:0; color:var(--body); background:transparent }
 #toggle-password[hidden], .password-field input[type=password] + button .slash { display:none }
 #toggle-password:hover { background:var(--mist) }
 @media(max-width:800px) {
-  .signin-art .collage { width:min(45%,180px) }
   .brand { white-space:normal }
+}
+/* Public sign-in feature carousel */
+.showcase { min-width:0; text-align:center }
+.slides { touch-action:pan-y pinch-zoom; user-select:none; cursor:grab }
+.slides:active { cursor:grabbing }
+.slide img { display:block; width:min(100%,450px); height:auto; margin:0 auto 18px; pointer-events:none }
+.headline { font-size:clamp(42px,5vw,72px); font-weight:900; line-height:.98; letter-spacing:-.04em }
+.showcase .slide p { max-width:385px; margin:16px auto 0; color:var(--ink); font-size:18px; min-height:3em }
+.banner-controls:not([hidden]) { display:flex; align-items:center; justify-content:center; margin-top:22px }
+.banner-controls button { width:44px; height:44px; padding:0; border-radius:50%; color:var(--ink); background:transparent }
+.banner-controls .arrow { border:2px solid; margin-inline:12px }
+.arrow svg { width:21px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-width:2.3 }
+.banner-controls .arrow:hover { background:var(--ink); color:white; border-color:var(--ink) }
+.banner-controls .dot { width:30px }
+.dot::before { content:""; width:8px; height:8px; border:1.5px solid; border-radius:8px }
+.dot[aria-current=true]::before { width:22px; background:var(--ink) }
+@media(prefers-reduced-motion:no-preference) {
+  .slide:not([hidden]) { animation:appear .28s ease-out }
+  @keyframes appear { from { opacity:.25; transform:translateY(6px) } }
+}
+@media(max-width:800px) {
+  .guest main:has(.showcase) { padding-block:18px 32px }
+  .showcase { margin:0 auto 16px; max-width:492px }
+  .slide { text-align:left }
+  .slide:not([hidden]) { display:grid; grid-template-columns:58% 42%; align-items:center }
+  .slide img { grid-area:1/2; margin:0 }
+  .headline { font-size:clamp(28px,7.7vw,43px) }
+  .showcase .slide p { grid-column:1/-1; margin:8px 0 0; max-width:none; font-size:15px; line-height:1.4; min-height:2.8em }
+  .banner-controls:not([hidden]) { margin-top:8px }
 }

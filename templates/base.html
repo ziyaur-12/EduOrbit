@@ -30,10 +30,14 @@
 </header>
 <main class="wrap">
   {% if not user.is_authenticated %}
-  <div class="welcome{% if request.resolver_match.url_name != 'login' %} recovery{% else %} signin-art{% endif %}">
-    <div class="display">{% if request.resolver_match.url_name != 'login' %}Let’s get<br>you back.{% endif %}</div>
+  {% if request.resolver_match.url_name == 'login' %}
+    {% include 'accounts/banner.html' %}
+  {% else %}
+  <div class="welcome recovery">
+    <div class="display">Let’s get<br>you back.</div>
     {% include 'collage.html' %}
   </div>
+  {% endif %}
   {% endif %}
   <div class="content">
     {% for message in messages %}<p role="status" class="{{ message.tags }}">{{ message }}</p>{% endfor %}
