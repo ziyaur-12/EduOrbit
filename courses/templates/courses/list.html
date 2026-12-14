@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Courses</h1>
+
+{% if perms.courses.add_course %}<p><a class="button" href="{% url 'add_course' %}">Add course</a></p>{% endif %}
+<div class="catalog">
+{% for item in records %}
+<article><strong>{{ item }}</strong><p>{{ item.total }} enrolled</p>
+{% if perms.courses.change_course %}<a href="{% url 'edit_course' item.pk %}">Edit</a>{% endif %}
+{% if perms.courses.delete_course %}<a href="{% url 'delete_course' item.pk %}">Delete</a>{% endif %}
+</article>
+{% empty %}<p>No courses found.</p>{% endfor %}</div>
+{% endblock %}
