@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero"><div>
+<h1>My classes</h1>
+<p>{{ teacher|default:user.username }} · {{ user.profile.school }}</p>
+<a class="button" href="{% url 'attendance' %}">Attendance history</a>
+</div>{% include 'collage.html' %}</section>
+<h2>Assigned classes</h2>
+<div class="catalog">{% for course in classes %}
+<article><strong>{{ course }}</strong>
+<p>{{ course.total }} students</p>
+<p><a class="button" href="{% url 'bulk' %}?course={{ course.pk }}&amp;date={% now 'Y-m-d' %}">Take attendance</a></p>
+<a href="{% url 'student_list' %}?course={{ course.pk }}">Students</a>
+<a href="{% url 'reports' %}?course={{ course.pk }}">Report</a>
+</article>
+{% empty %}<p>Ask your principal to assign a class.</p>{% endfor %}</div>
+{% endblock %}

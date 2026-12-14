@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{% if parent %}Parent{% else %}Student{% endif %} dashboard</h1>
+{% if student %}
+<h2>{{ student.name }}</h2>
+<p>{{ user.profile.school }} · {{ student.course }}{% if student.section %} · {{ student.section }}{% endif %} · {{ student.roll_number }}</p>
+<form class="filters" method="get">
+{% if parent and children|length > 1 %}
+<p><label for="child">Child</label><select id="child" name="child">
+{% for child in children %}<option value="{{ child.pk }}" {% if child.pk == student.pk %}selected{% endif %}>{{ child }} · {{ child.roll_number }}</option>{% endfor %}
+</select></p>
+{% endif %}
+<p><label for="month">Month</label><input type="month" id="month" name="month" value="{{ month|date:'Y-m' }}"></p>
+<button>Show month</button>
+</form>
+<div class="cards">
+<article>Recorded days<b>{{ total }}</b></article>
+<article>Present<b>{{ present }}</b></article>
+<article>Absent<b>{{ absent }}</b></article>
+<article>Attendance<b>{% if total %}{{ percentage|floatformat:"-1" }}%{% else %}—{% endif %}</b></article>
+</div>
+<h2>{{ month|date:"F Y" }}</h2>
+<p>P = Present · A = Absent · Unmarked dates are excluded from the percentage.</p>
+<table class="calendar">
+<thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
+<tbody>
+{% for week in weeks %}<tr>
+{% for day,status in week %}<td class="{{ status|default:'' }}">{% if day %}{{ day }} <span>{{ status|default:"" }}</span>{% endif %}</td>{% endfor %}
+</tr>{% endfor %}
+</tbody></table>
+<p class="actions"><a class="button" href="{% url 'reports' %}?student={{ student.pk }}">View report</a>
+<a class="ghost" href="{% url 'attendance' %}?student={{ student.pk }}">Attendance history</a></p>
+{% else %}<p>Contact your principal to link a student record.</p>{% endif %}
+{% endblock %}
