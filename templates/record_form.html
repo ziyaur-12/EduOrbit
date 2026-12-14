@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{% if object %}Edit{% else %}Add{% endif %} {{ kind }}</h1>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button>Save</button> <a href="{% url back %}">Cancel</a></form>
+{% endblock %}

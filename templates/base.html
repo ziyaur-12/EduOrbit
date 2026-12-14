@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Student Portal</title>
+  <link rel="preload" href="{% static 'fonts/figtree.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% if not user.is_authenticated %}guest{% endif %}">
+<header>
+  <div class="wrap top">
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'login' %}{% endif %}">
+      <svg width="40" height="38" viewBox="0 0 40 38" aria-hidden="true">
+        <path d="M2 6Q12 5 20 12Q28 5 38 6V30Q28 29 20 36Q12 29 2 30Z" fill="#ff7aac" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M20 12V35M7 13L15 16M25 16L33 13" stroke="currentColor" stroke-width="3"/>
+      </svg>{{ portal_role|default:"Student" }} Portal</a>
+    {% if user.is_authenticated %}
+    <nav aria-label="Main">
+      {% for label,route,active in navigation %}
+      <a href="{% url route %}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="session"><span>{{ user.username }}</span><form class="logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="ghost">Sign out</button></form></div>
+    {% elif request.resolver_match.url_name != 'login' %}
+    <a class="ghost" href="{% url 'login' %}">Sign in</a>
+    {% endif %}
+  </div>
+</header>
+<main class="wrap">
+  {% if not user.is_authenticated %}
+  <div class="welcome{% if request.resolver_match.url_name != 'login' %} recovery{% endif %}" aria-hidden="true">
+    <div class="display">{% if request.resolver_match.url_name == 'login' %}Welcome<br>back!{% else %}Let’s get<br>you back.{% endif %}</div>
+    {% include 'collage.html' %}
+  </div>
+  {% endif %}
+  <div class="content">
+    {% for message in messages %}<p role="status" class="{{ message.tags }}">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+</body>
+</html>

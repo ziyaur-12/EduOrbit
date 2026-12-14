@@ -1,0 +1,5 @@
+<form class="filters" method="get">
+{{ filters.as_p }}
+<button>Filter</button>
+{% if back == 'reports' %}<button name="export" value="csv">Export CSV</button>{% endif %}
+<a href="{% url back %}">Reset</a></form>

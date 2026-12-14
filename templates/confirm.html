@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Delete {{ object }}?</h1>
+{% if object.roll_number %}<p>Roll number {{ object.roll_number }}. This also deletes attendance history.</p>{% endif %}
+<form method="post">{% csrf_token %}<button class="danger">Confirm delete</button>
+<a href="{% url back %}">Cancel</a></form>
+{% endblock %}
