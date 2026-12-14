@@ -1,14 +1,35 @@
 {% extends 'base.html' %}
+{% block title %} | Sign in{% endblock %}
 {% block content %}
 <h1>Sign in</h1>
-<p>Use your Student Portal account to continue.</p>
+<p>Use the username and password provided by your school.</p>
 <form method="post">
     {% csrf_token %}
     {{ form.non_field_errors }}
     <p>{{ form.username.label_tag }}{{ form.username.errors }}{{ form.username }}</p>
     <div class="password-label">{{ form.password.label_tag }}<a href="{% url 'password_reset' %}">Forgot password?</a></div>
-    {{ form.password.errors }}{{ form.password }}
-    <button>Sign in</button>
+    {{ form.password.errors }}
+    <div class="password-field">
+        {{ form.password }}
+        <button type="button" id="toggle-password" hidden aria-controls="id_password" aria-label="Show password">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="slash" d="M3 3L21 21"/>
+            </svg>
+        </button>
+    </div>
+    <button type="submit" aria-label="Sign in">Sign in</button>
 </form>
+<script>
+    const password = document.getElementById('id_password');
+    const toggle = document.getElementById('toggle-password');
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+        const show = password.type === 'password';
+        password.type = show ? 'text' : 'password';
+        toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    });
+</script>
 <p class="join">Need an account? Contact your school administrator.</p>
 {% endblock %}

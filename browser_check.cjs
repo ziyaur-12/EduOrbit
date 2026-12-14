@@ -30,11 +30,19 @@ const assert = require('node:assert/strict');
     };
     await page.goto('/');
     await check();
+    assert.equal(await page.title(),'EduOrbit | Sign in');
+    for (const width of [375,1366]) {
+      await page.setViewportSize({width,height:820});
+      await page.getByRole('button',{name:'Show password'}).click();
+      assert.equal(await page.locator('#id_password').getAttribute('type'),'text');
+      await page.getByRole('button',{name:'Hide password'}).press('Enter');
+      assert.equal(await page.locator('#id_password').getAttribute('type'),'password');
+    }
     await click('Forgot password?');
     await check();
     await click('Back to sign in');
     await fill({username:'testadmin',password:'test-pass-123'});
-    await page.locator('button').click();
+    await page.getByRole('button',{name:'Sign in',exact:true}).click();
     await check();
     await click('Courses');
     await click('Add course');
@@ -97,7 +105,7 @@ const assert = require('node:assert/strict');
     const switchTo = async (username) => {
       await click('Sign out');
       await fill({username,password:username==='testadmin'?'test-pass-123':temporary});
-      await page.locator('button').click();
+      await page.getByRole('button',{name:'Sign in',exact:true}).click();
       if (username!=='testadmin') {
         await fill({old_password:temporary,new_password1:'Final-example-712!',new_password2:'Final-example-712!'});
         await click('Save');

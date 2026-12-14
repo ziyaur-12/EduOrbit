@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Student Portal</title>
+  <title>EduOrbit{% block title %}{% if portal_role %} | {{ portal_role }} Portal{% endif %}{% endblock %}</title>
   <link rel="preload" href="{% static 'fonts/figtree.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
@@ -15,7 +15,7 @@
       <svg width="40" height="38" viewBox="0 0 40 38" aria-hidden="true">
         <path d="M2 6Q12 5 20 12Q28 5 38 6V30Q28 29 20 36Q12 29 2 30Z" fill="#ff7aac" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
         <path d="M20 12V35M7 13L15 16M25 16L33 13" stroke="currentColor" stroke-width="3"/>
-      </svg>{{ portal_role|default:"Student" }} Portal</a>
+      </svg>EduOrbit{% if portal_role %} · {{ portal_role }}{% endif %}</a>
     {% if user.is_authenticated %}
     <nav aria-label="Main">
       {% for label,route,active in navigation %}
@@ -30,8 +30,8 @@
 </header>
 <main class="wrap">
   {% if not user.is_authenticated %}
-  <div class="welcome{% if request.resolver_match.url_name != 'login' %} recovery{% endif %}" aria-hidden="true">
-    <div class="display">{% if request.resolver_match.url_name == 'login' %}Welcome<br>back!{% else %}Let’s get<br>you back.{% endif %}</div>
+  <div class="welcome{% if request.resolver_match.url_name != 'login' %} recovery{% else %} signin-art{% endif %}">
+    <div class="display">{% if request.resolver_match.url_name != 'login' %}Let’s get<br>you back.{% endif %}</div>
     {% include 'collage.html' %}
   </div>
   {% endif %}

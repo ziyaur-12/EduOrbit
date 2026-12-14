@@ -41,7 +41,7 @@ button,.button,.ghost { display:inline-flex; align-items:center; justify-content
 button:hover,.button:hover { background:#2a2935 }
 .ghost { color:var(--ink); background:white; border:1px solid; padding:8px 18px; font-size:15px }
 .ghost:hover { background:var(--ink); color:white }
-.button::after,.guest form button::after { content:"→"; font:22px/1 Arial }
+.button::after,.guest form > button::after { content:"→"; font:22px/1 Arial }
 .danger { background:#aa1638 }
 form:not(.logout),article,.cards a { background:white; padding:24px; border:1px solid var(--line); border-radius:8px }
 form:not(.logout) { max-width:680px; margin-bottom:24px }
@@ -95,7 +95,7 @@ b { display:block; font-size:44px; line-height:1; margin-top:16px; letter-spacin
 .guest h1 { padding:0; background:none; font-size:clamp(34px,3.5vw,44px); margin:0 0 10px }
 .guest p { margin-top:0 }
 .guest form { padding:0; margin:28px 0 0; border:0 }
-.guest form button { width:100%; margin-top:24px }
+.guest form > button { width:100%; margin-top:24px }
 .guest form p:last-of-type:has(+button) { margin-bottom:0 }
 .password-label a { font-size:14px; margin-bottom:6px }
 .guest .join { margin:24px 0 0; text-align:center; font-size:15px }
@@ -108,8 +108,6 @@ b { display:block; font-size:44px; line-height:1; margin-top:16px; letter-spacin
 .photo img { width:100%; height:100%; object-fit:cover; border-radius:inherit }
 .learner { left:5%; top:1%; transform:rotate(-7deg) }
 .tutor { right:4%; bottom:0; transform:rotate(6deg) }
-.photo span { position:absolute; left:-6%; bottom:10%; color:white; background:var(--ink); padding:4px 12px; font-weight:700; border-radius:4px; transform:rotate(3deg) }
-.tutor span { left:auto; right:-6%; transform:rotate(-10deg) }
 .collage svg { position:absolute }
 .star { width:22%; top:-11%; left:-6% }
 .spark { width:17%; bottom:0; left:40% }
@@ -128,7 +126,7 @@ b { display:block; font-size:44px; line-height:1; margin-top:16px; letter-spacin
   .welcome { max-width:492px; margin:0 auto 28px; display:flex; align-items:center; justify-content:space-between }
   .display { font-size:clamp(36px,8.8vw,56px) }
   .collage,.hero .collage { margin:0 3% 0 0; width:40% }
-  .photo span,.swirl { display:none }
+  .swirl { display:none }
   .hero { padding:28px 20px }
   .hero h1 { font-size:clamp(28px,6vw,48px) }
   .hero p { font-size:16px }
@@ -185,3 +183,14 @@ fieldset label { display:inline-block; margin:4px 12px 4px 0; cursor:pointer }
 .sheet .P { color:#165741; background:#def7ea }
 .sheet .A { color:#961d33; background:#ffebef }
 @media(max-width:540px) { .session { width:100%; justify-content:space-between } }
+.signin-art .collage { margin:0 auto; width:92% }
+.signin-art .swirl { width:22%; top:-24%; right:5% }
+.password-field { position:relative }
+.password-field input { padding-right:52px }
+#toggle-password { position:absolute; right:3px; top:50%; transform:translateY(-50%); width:44px; height:44px; padding:0; color:var(--body); background:transparent }
+#toggle-password[hidden], .password-field input[type=password] + button .slash { display:none }
+#toggle-password:hover { background:var(--mist) }
+@media(max-width:800px) {
+  .signin-art .collage { width:min(45%,180px) }
+  .brand { white-space:normal }
+}
