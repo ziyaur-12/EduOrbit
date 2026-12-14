@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ student }}</h1><article>
+<p>Roll number Â· {{ student.roll_number }}</p><p>Course Â· {{ student.course }}{% if student.section %} · {{ student.section }}{% endif %}</p>
+<p>Gender Â· {{ student.gender }}</p><p>{{ student.email|default:"&mdash;" }} Â· {{ student.phone }}</p>
+{{ student.address|linebreaks }}</article>{% if perms.students.change_student %}<a href="{% url 'edit_student' student.pk %}">Edit student</a>{% endif %}
+{% endblock %}

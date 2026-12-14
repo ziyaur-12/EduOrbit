@@ -1,10 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+<div><p>{{ school|default:"Student Portal" }}</p><h1>Dashboard</h1>
+<p>Welcome back, {{ user.first_name|default:user.username }}!</p>
+{% if perms.students.view_student and perms.students.add_student %}<a class="button" href="{% url 'add_student' %}">Add new student</a>{% endif %}
+</div>
+{% include 'collage.html' %}
+</section>
+{% if perms.teachers.view_teacher %}
+<h2>Classes and sections</h2>
+<p>Today · {{ today|date:"j M Y" }} · Pending means attendance has not been marked.</p>
+<div class="actions">
+<a class="button" href="{% url 'sheet' %}">Monthly attendance sheet</a>
+<a class="ghost" href="{% url 'bulk' %}">Take attendance</a>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Class</th><th>Section</th><th>Students</th><th>Present</th><th>Absent</th><th>Pending</th><th>Attendance</th></tr></thead>
+<tbody>{% for row in sections %}
+<tr><td>{{ row.course__name }}</td><td>{{ row.section|default:"—" }}</td>
+<td><a href="{% url 'student_list' %}?course={{ row.course_id }}&amp;section={{ row.section|urlencode }}">{{ row.total }}</a></td>
+<td>{{ row.present }}</td><td>{{ row.absent }}</td><td>{{ row.pending }}</td>
+<td><a href="{% url 'sheet' %}?course={{ row.course_id }}&amp;section={{ row.section|default:'__blank__'|urlencode }}">View sheet</a></td></tr>
+{% empty %}<tr><td colspan="7">Add a class to get started.</td></tr>{% endfor %}</tbody></table></div>
+<h2>School management</h2>
+<div class="cards">
+<a href="{% url 'teachers' %}">Teachers<b>{{ total_teachers }}</b></a>
+<a href="{% url 'directory' %}">School accounts</a>
+<a href="{% url 'attendance' %}">Attendance history</a>
+<a href="{% url 'reports' %}">School reports</a>
+</div>
+{% endif %}
+<h2>Enrollment</h2><div class="cards">
+{% if perms.courses.view_course %}<a href="{% url 'courses' %}">Courses<b>{{ total_courses }}</b></a>{% endif %}
+{% if perms.students.view_student %}
+<a href="{% url 'student_list' %}">Total students<b>{{ total_students }}</b></a>
+{% for label,count in genders %}
+<a href="{% url 'student_list' %}?gender={{ label }}">{{ label }}<b>{{ count }}</b></a>
+{% endfor %}
+{% else %}<article>Contact your administrator for student access.</article>{% endif %}</div>
+{% endblock %}

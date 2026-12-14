@@ -1,10 +1,80 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends 'base.html' %}
+{% block content %}
+<h1>Students{% if gender %} · {{ gender }}{% endif %}</h1>
+    <p>Manage all registered students.</p>
+
+    <form class="toolbar" method="GET" action="{% url 'search_student' %}">
+
+        <input
+            type="text"
+            name="q" aria-label="Search students"
+            placeholder="Search by name, roll number or email..."
+            value="{{ query|default:'' }}"
+        >
+
+        {% if request.GET.gender %}<input type="hidden" name="gender" value="{{ request.GET.gender }}">{% endif %}
+        {% if request.GET.course %}<input type="hidden" name="course" value="{{ request.GET.course }}">{% endif %}
+        {% if 'section' in request.GET %}<input type="hidden" name="section" value="{{ request.GET.section }}">{% endif %}
+        <button type="submit">Search</button>
+
+        <a href="{% url 'student_list' %}">Reset</a>
+
+    </form>
+
+
+    {% if perms.students.add_student %}<p><a class="button" href="{% url 'add_student' %}">Add new student</a></p>{% endif %}
+
+
+
+    <div style="overflow-x:auto;">
+
+        <table>
+<thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Roll Number</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Course</th>
+                    <th>Gender</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for student in students %}
+
+                <tr>
+                    <td>{{ student.id }}</td>
+                    <td><a href="{% url 'student_detail' student.pk %}">{{ student.name }}</a></td>
+                    <td>{{ student.roll_number }}</td>
+                    <td>{{ student.email|default:"&mdash;" }}</td>
+                    <td>{{ student.phone }}</td>
+                    <td>{{ student.course }}{% if student.section %} · {{ student.section }}{% endif %}</td>
+                    <td>{{ student.gender }}</td>
+                    <td>
+                    {% if perms.students.change_student %}<a href="{% url 'edit_student' student.id %}">Edit</a>{% endif %}
+                                        {% if perms.students.delete_student %}<a href="{% url 'delete_student' student.id %}">
+                    Delete
+                    </a>{% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8">{% if query or gender %}No matching students found.{% else %}No students yet.{% endif %}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+{% endblock %}

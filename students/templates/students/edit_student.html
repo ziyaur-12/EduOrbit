@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+{% extends 'base.html' %}
+{% block content %}
+<h1>Edit student</h1><form method="post">{% csrf_token %}{{ form.as_p }}
+<datalist id="course-options">
+    {% for course in form.courses %}<option value="{{ course.name }}"></option>{% endfor %}
+</datalist>
+<button>Save</button> <a href="{% url 'student_list' %}">Cancel</a></form>
+{% endblock %}
