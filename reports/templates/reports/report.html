@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Reports</h1>
+<p>{% if family_view %}Choose dates to see recorded attendance totals.{% else %}Dates filter attendance. Enrollment includes students without marks.{% endif %}</p>
+{% include 'filters.html' %}
+<h2>{{ rows|length }} students · {{ present }} present · {{ absent }} absent</h2>
+{% if not family_view %}<div class="cards">{% for course in courses %}<article>{{ course.course__name }}<b>{{ course.total }}</b></article>{% endfor %}</div>{% endif %}
+<div style="overflow-x:auto"><table>
+<thead><tr><th>Roll number</th><th>Student</th><th>Course</th><th>Present</th><th>Absent</th></tr></thead>
+<tbody>{% for row in rows %}
+<tr><td>{{ row.roll_number }}</td><td>{{ row.name }}</td><td>{{ row.course }}</td><td>{{ row.present }}</td><td>{{ row.absent }}</td></tr>
+{% empty %}<tr><td colspan="5">No students found.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
