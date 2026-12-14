@@ -10,6 +10,14 @@ class Access(TestCase):
         self.assertNotContains(response, '/accounts/manage/')
         self.assertNotContains(response, 'portrait.jpg')
 
+    def test_preview_while_signed_in(self):
+        self.client.force_login(User.objects.create_superuser('owner'))
+        self.assertContains(self.client.get('/'), '/welcome/')
+        preview = self.client.get('/welcome/')
+        self.assertContains(preview, 'Every student')
+        self.assertNotContains(preview, 'owner')
+        self.assertTemplateUsed(self.client.get('/'), 'students/home.html')
+
     def test_public_signup_closed(self):
         self.assertNotContains(self.client.get('/accounts/login/'), '/accounts/signup/')
         self.assertEqual(self.client.post('/accounts/signup/').status_code, 404)

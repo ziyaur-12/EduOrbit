@@ -13,11 +13,16 @@ from django.shortcuts import get_object_or_404, render, redirect
 from .models import Student
 
 
+@login_not_required
+def welcome(request):
+    return render(request, 'landing.html', {'landing': True})
+
+
 # Dashboard
 @login_not_required
 def home(request):
     if not request.user.is_authenticated:
-        return render(request, 'landing.html', {'landing': True})
+        return welcome(request)
     if role(request.user) in ('student', 'parent'):
         return learner_dashboard(request)
     if role(request.user) == 'teacher':

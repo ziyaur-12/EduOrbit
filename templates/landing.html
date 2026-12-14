@@ -9,7 +9,7 @@
         <h1>Every student<br>has a story.<br>Every day<br>adds a <em>page.</em></h1>
         <p>EduOrbit brings school records, daily attendance and family reports together in one place.</p>
         <div class="links">
-          <a class="button" href="{% url 'login' %}">Sign in</a>
+          {% if user.is_authenticated %}<a class="button" href="{% url 'home' %}">Dashboard</a>{% else %}<a class="button" href="{% url 'login' %}">Sign in</a>{% endif %}
           <a href="#portals">Preview the portals ↓</a>
         </div>
       </div>
@@ -89,6 +89,6 @@
     </div>
   </section>
 </main>
-<footer><div class="wrap"><strong>EduOrbit</strong><a href="#start">Back to top ↑</a><a class="button" href="{% url 'login' %}">Sign in</a></div></footer>
+<footer><div class="wrap"><strong>EduOrbit</strong><a href="#start">Back to top ↑</a>{% if user.is_authenticated %}<a class="button" href="{% url 'home' %}">Dashboard</a>{% else %}<a class="button" href="{% url 'login' %}">Sign in</a>{% endif %}</div></footer>
 <script src="{% static 'js/landing.js' %}" defer></script>
 {% endblock %}

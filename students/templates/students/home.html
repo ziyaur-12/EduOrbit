@@ -14,13 +14,13 @@
 <a class="button" href="{% url 'sheet' %}">Monthly attendance sheet</a>
 <a class="ghost" href="{% url 'bulk' %}">Take attendance</a>
 </div>
-<div class="scroll"><table>
+<div class="scroll class-overview"><table>
 <thead><tr><th>Class</th><th>Section</th><th>Students</th><th>Present</th><th>Absent</th><th>Pending</th><th>Attendance</th></tr></thead>
 <tbody>{% for row in sections %}
-<tr><td>{{ row.course__name }}</td><td>{{ row.section|default:"—" }}</td>
-<td><a href="{% url 'student_list' %}?course={{ row.course_id }}&amp;section={{ row.section|urlencode }}">{{ row.total }}</a></td>
-<td>{{ row.present }}</td><td>{{ row.absent }}</td><td>{{ row.pending }}</td>
-<td><a href="{% url 'sheet' %}?course={{ row.course_id }}&amp;section={{ row.section|default:'__blank__'|urlencode }}">View sheet</a></td></tr>
+<tr><td data-label="Class">{{ row.course__name }}</td><td data-label="Section">{{ row.section|default:"—" }}</td>
+<td data-label="Students"><a href="{% url 'student_list' %}?course={{ row.course_id }}&amp;section={{ row.section|urlencode }}">{{ row.total }}</a></td>
+<td data-label="Present">{{ row.present }}</td><td data-label="Absent">{{ row.absent }}</td><td data-label="Pending">{{ row.pending }}</td>
+<td data-label="Attendance"><a href="{% url 'sheet' %}?course={{ row.course_id }}&amp;section={{ row.section|default:'__blank__'|urlencode }}">View sheet</a></td></tr>
 {% empty %}<tr><td colspan="7">Add a class to get started.</td></tr>{% endfor %}</tbody></table></div>
 <h2>School management</h2>
 <div class="cards">

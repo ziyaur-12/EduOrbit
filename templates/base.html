@@ -17,12 +17,13 @@
       <svg width="40" height="38" viewBox="0 0 40 38" aria-hidden="true">
         <path d="M2 6Q12 5 20 12Q28 5 38 6V30Q28 29 20 36Q12 29 2 30Z" fill="#ff7aac" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
         <path d="M20 12V35M7 13L15 16M25 16L33 13" stroke="currentColor" stroke-width="3"/>
-      </svg>EduOrbit{% if portal_role %} · {{ portal_role }}{% endif %}</a>
-    {% if user.is_authenticated %}
+      </svg>EduOrbit{% if portal_role and not landing %} · {{ portal_role }}{% endif %}</a>
+    {% if user.is_authenticated and not landing %}
     <nav aria-label="Main">
       {% for label,route,active in navigation %}
       <a href="{% url route %}" {% if active %}aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
+      <a href="{% url 'welcome' %}">View website</a>
     </nav>
     {% elif landing %}
     <nav aria-label="Explore">
@@ -43,7 +44,9 @@
         <option value="dark">Dark</option>
       </select>
     </label>
-    {% if user.is_authenticated %}
+    {% if landing and user.is_authenticated %}
+    <a class="ghost" href="{% url 'home' %}">Dashboard</a>
+    {% elif user.is_authenticated %}
     <div class="session"><span>{{ user.username }}</span><form class="logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="ghost">Sign out</button></form></div>
     {% elif request.resolver_match.url_name != 'login' %}
     <a class="ghost" href="{% url 'login' %}">Sign in</a>
