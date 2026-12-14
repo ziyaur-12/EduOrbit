@@ -7,3 +7,4 @@ media/
 .env
 node_modules/
 .local-mail/
+staticfiles/
