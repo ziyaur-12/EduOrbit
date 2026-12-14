@@ -28,7 +28,29 @@ const assert = require('node:assert/strict');
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),page.url());
       }
     };
+    await page.emulateMedia({colorScheme:'light'});
     await page.goto('/');
+    await check();
+    for (const role of ['Parent','Teacher','Admin','Student']) {
+      await page.getByRole('button',{name:role,exact:true}).click();
+      await page.locator('#'+role.toLowerCase()+':visible').waitFor();
+    }
+    await page.locator('summary').first().click();
+    await page.locator('details[open] p').waitFor();
+    await page.locator('header').getByRole('link',{name:'Sign in'}).click();
+    const theme = page.getByRole('combobox',{name:'Color theme'});
+    const palette = name => page.waitForSelector('html[data-theme="'+name+'"]');
+    assert.equal(await theme.inputValue(),'system');
+    await palette('light');
+    await page.emulateMedia({colorScheme:'dark'});
+    await palette('dark');
+    await theme.selectOption('light');
+    await page.reload();
+    await palette('light');
+    assert.equal(await theme.inputValue(),'light');
+    await theme.selectOption('dark');
+    await page.emulateMedia({colorScheme:'light'});
+    await palette('dark');
     await check();
     assert.equal(await page.title(),'EduOrbit | Sign in');
     for (const width of [375,1366]) {
@@ -59,6 +81,10 @@ const assert = require('node:assert/strict');
     await fill({username:'testadmin',password:'test-pass-123'});
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
     await check();
+    await palette('dark');
+    assert.equal(await theme.inputValue(),'dark');
+    await theme.selectOption('system');
+    await palette('light');
     await click('Courses');
     await click('Add course');
     await fill({name:'Math'});

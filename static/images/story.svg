@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 440" stroke="#16131e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <path id="glint" d="M0-27Q4-4 25 0Q4 4 0 27Q-4 4-25 0Q-4-4 0-27Z"/>
+  </defs>
+  <circle cx="278" cy="219" r="184" fill="#ffdf3d"/>
+  <g transform="rotate(-22 278 219)" fill="none">
+    <ellipse cx="278" cy="219" rx="272" ry="87" stroke-width="3"/>
+    <circle cx="42" cy="176" r="14" fill="#fff"/>
+    <circle cx="491" cy="274" r="12" fill="#99c5ff"/>
+  </g>
+  <g transform="rotate(-7 268 295)">
+    <path fill="#16131e" d="M66 202q116-12 207 49 89-59 208-42l-19 181q-93-23-191 17-93-53-195-42Z"/>
+    <path fill="#99c5ff" d="M58 191q116-12 213 49 89-59 206-42l-20 181q-93-23-189 17-93-53-196-42Z"/>
+    <path fill="#fff" d="M78 170q104-4 193 58 89-59 186-48l-13 180q-94-14-176 26-85-51-178-48Z"/>
+    <path fill="#fff" d="M91 152q97 2 180 76 82-69 171-67l-9 179q-90 6-165 46-76-59-163-65Z"/>
+    <path d="m271 228-3 157M125 210q64 10 110 51m-108-18q55 8 108 49m-108-16q43 6 74 27m109-4q43-30 95-35m-95 64q34-21 63-24" fill="none" stroke-width="4"/>
+    <path fill="#ff7aac" d="M150 330v60l21-11 18 24 2-61Z"/>
+  </g>
+  <g transform="translate(361 144) rotate(31)">
+    <path fill="#16131e" d="M-27-101h54v185L0 142l-27-58Z"/>
+    <path fill="#99c5ff" d="M-27-81h54V84l-14-6-13 7-13-7-14 6Z"/>
+    <path d="M-12-80V77M12-80V77" stroke-width="3"/>
+    <path fill="#fff" d="m-27 84 14-6 13 7 13-7 14 6-17 36h-20Z"/>
+    <rect x="-27" y="-139" width="54" height="51" rx="14" fill="#ff7aac"/>
+    <path fill="#fff" d="M-29-106h58v24h-58Z"/>
+  </g>
+  <g fill="white">
+    <use href="#glint" x="250" y="124"/>
+    <use href="#glint" x="470" y="167"/>
+    <use href="#glint" x="70" y="337"/>
+  </g>
+  <g transform="translate(119 108) rotate(-16)">
+    <path fill="#99c5ff" d="M0-58 16-18 60-16 26 11 36 55 0 29-36 55-26 11-60-16-16-18Z"/>
+    <path d="M-10-5v8m20-8v8m-17 9q7 8 14 0" fill="none" stroke-width="4"/>
+  </g>
+  <path fill="none" d="m185 136 11-25m2 37 24-11m236-34 23-20m-12 37 32-2M43 230l-23-12m22 31-27 4"/>
+</svg>

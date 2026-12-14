@@ -1,7 +1,7 @@
 from teachers.models import Teacher
 from accounts.models import School
 from accounts.dashboard import learner_dashboard
-from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.decorators import login_not_required, permission_required
 from accounts.access import students_for, courses_for, school_id, role
 from django.core.exceptions import PermissionDenied
 from django.contrib import messages
@@ -14,7 +14,10 @@ from .models import Student
 
 
 # Dashboard
+@login_not_required
 def home(request):
+    if not request.user.is_authenticated:
+        return render(request, 'landing.html', {'landing': True})
     if role(request.user) in ('student', 'parent'):
         return learner_dashboard(request)
     if role(request.user) == 'teacher':

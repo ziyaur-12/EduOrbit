@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %} | School management portal{% endblock %}
+{% block main %}
+<main id="start">
+  <section class="intro">
+    <div class="wrap">
+      <div>
+        <h1>Every student<br>has a story.<br>Every day<br>adds a <em>page.</em></h1>
+        <p>EduOrbit brings school records, daily attendance and family reports together in one place.</p>
+        <div class="links">
+          <a class="button" href="{% url 'login' %}">Sign in</a>
+          <a href="#portals">Preview the portals ↓</a>
+        </div>
+      </div>
+      <img src="{% static 'images/story.svg' %}" width="550" height="440" alt="">
+    </div>
+  </section>
+
+  <section id="features" class="wrap band">
+    <div class="eyebrow">School essentials</div>
+    <h2>From roll call to report.</h2>
+    <div class="tiles">
+      <div>
+        <img src="{% static 'images/orbit.svg' %}" width="480" height="280" alt="">
+        <h3>Class lists</h3>
+        <p>Organize students by class and section. Find a record by name or roll number.</p>
+      </div>
+      <div>
+        <img src="{% static 'images/calendar.svg' %}" width="480" height="280" alt="">
+        <h3>Daily attendance</h3>
+        <p>Mark a whole class present, then update individual absences before saving.</p>
+      </div>
+      <div>
+        <img src="{% static 'images/summary.svg' %}" width="480" height="280" alt="">
+        <h3>Attendance reports</h3>
+        <p>Look back at a month, choose a date range or download a CSV for your records.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="portals">
+    <div class="wrap band">
+      <div class="eyebrow">Interactive preview</div>
+      <h2>What will you see?</h2>
+      <p>Explore a sample dashboard. Your school account determines which one opens when you sign in.</p>
+      <div class="roles" role="group" aria-label="Preview a dashboard" hidden>
+        <button aria-pressed="true" aria-controls="student">Student</button>
+        <button aria-pressed="false" aria-controls="parent">Parent</button>
+        <button aria-pressed="false" aria-controls="teacher">Teacher</button>
+        <button aria-pressed="false" aria-controls="admin">Admin</button>
+      </div>
+      <div aria-live="polite">
+        <div class="preview" id="student">
+          <div><h3>My attendance</h3><p>See which days you attended and check your percentage for the month. Only marked days count.</p></div>
+          <div class="sample"><small>Student · Sample week</small><strong>4 of 5 days present</strong>
+            <div class="week"><span>Mon<br>P</span><span>Tue<br>P</span><span class="away">Wed<br>A</span><span>Thu<br>P</span><span>Fri<br>P</span></div>
+          </div>
+        </div>
+        <div class="preview" id="parent" hidden>
+          <div><h3>My children</h3><p>Switch between children linked to your account. Each child has a separate calendar and report.</p></div>
+          <div class="sample"><small>Parent · Sample month</small><strong>Family overview</strong>
+            <div>Mira · Class 5 <b>19/20 days</b></div><div>Kabir · Class 8 <b>18/20 days</b></div>
+          </div>
+        </div>
+        <div class="preview" id="teacher" hidden>
+          <div><h3>My classes</h3><p>Open an assigned class, take attendance and correct a date when needed.</p></div>
+          <div class="sample"><small>Teacher · Sample roll call</small><strong>Class 5 · Section A</strong>
+            <div>01 · Aanya <b>Present</b></div><div>02 · Dev <b>Absent</b></div>
+          </div>
+        </div>
+        <div class="preview" id="admin" hidden>
+          <div><h3>School overview</h3><p>Review class totals, find pending attendance and issue school accounts.</p></div>
+          <div class="sample"><small>Admin · Sample classes</small><strong>Today’s attendance</strong>
+            <div>Class 5 · A <b>28 of 30 present</b></div><div>Class 6 · B <b>24 pending</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="wrap band">
+    <div><div class="eyebrow">Getting started</div><h2>Common questions</h2></div>
+    <div>
+      <details><summary>How do I get an account?</summary><p>Ask your school administrator for a username and temporary password. You’ll choose a new password at first sign-in.</p></details>
+      <details><summary>Do parents and students share a login?</summary><p>Each has a separate account. Parents can see only the children their school has linked to them.</p></details>
+      <details><summary>Who can change attendance?</summary><p>School administrators and assigned teachers can mark or correct attendance. If a date looks wrong, contact your teacher.</p></details>
+      <details><summary>What if I forget my password?</summary><p>Contact your school administrator for help getting back into your account.</p></details>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><strong>EduOrbit</strong><a href="#start">Back to top ↑</a><a class="button" href="{% url 'login' %}">Sign in</a></div></footer>
+<script src="{% static 'js/landing.js' %}" defer></script>
+{% endblock %}

@@ -57,10 +57,9 @@ summaries with CSV export. Settings supports profile and password changes.
 
 Migration contents, IDE files, caches and the virtual environment are omitted.
 Shared styles live in static/css. The project uses Django's built-in User model.
-The shared layout uses a locally hosted Figtree variable font (SIL OFL)
-and decorative Unsplash portraits of a [student](https://images.unsplash.com/photo-1534528741775-53994a69daeb)
-and [teacher](https://images.unsplash.com/photo-1500648767791-00dcc994a43e).
-These stock photos are independent of portal records.
+The shared layout uses a locally hosted Figtree variable font (SIL OFL).
+The public homepage shows original illustrations and fictional portal previews.
+Authenticated users continue directly to their own dashboard.
 
 ```text
 Student_Management_System/

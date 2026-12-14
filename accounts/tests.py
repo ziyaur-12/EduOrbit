@@ -3,13 +3,20 @@ from django.test import TestCase
 
 
 class Access(TestCase):
+    def test_landing(self):
+        response = self.client.get('/')
+        self.assertTemplateUsed(response, 'landing.html')
+        self.assertContains(response, '/accounts/login/')
+        self.assertNotContains(response, '/accounts/manage/')
+        self.assertNotContains(response, 'portrait.jpg')
+
     def test_public_signup_closed(self):
         self.assertNotContains(self.client.get('/accounts/login/'), '/accounts/signup/')
         self.assertEqual(self.client.post('/accounts/signup/').status_code, 404)
         self.assertFalse(User.objects.exists())
 
     def test_access(self):
-        for url in ('/', '/students/', '/search/', '/add-student/', '/edit-student/1/', '/delete-student/1/'):
+        for url in ('/students/', '/search/', '/add-student/', '/edit-student/1/', '/delete-student/1/'):
             self.assertRedirects(self.client.get(url), '/accounts/login/?next=' + url)
         user = User.objects.create_user('reader', password='example123')
         user.user_permissions.add(Permission.objects.get(codename='view_student'))
@@ -18,7 +25,7 @@ class Access(TestCase):
         for url in ('/add-student/', '/edit-student/1/', '/delete-student/1/'):
             self.assertEqual(self.client.post(url).status_code, 403)
         self.assertRedirects(self.client.post('/accounts/logout/'), '/accounts/login/')
-        self.assertEqual(self.client.get('/').status_code, 302)
+        self.assertContains(self.client.get('/'), 'Every student')
 
     def test_profile(self):
         user = User.objects.create_user('reader', password='example123')
