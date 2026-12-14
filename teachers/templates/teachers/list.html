@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Teachers</h1>
+<form class="toolbar"><input aria-label="Search teachers" name="q" value="{{ query }}"><button>Search</button><a href="{% url 'teachers' %}">Reset</a></form>
+{% if perms.teachers.add_teacher %}<p><a class="button" href="{% url 'add_teacher' %}">Add teacher</a></p>{% endif %}
+<div class="catalog">
+{% for item in records %}
+<article><strong>{{ item }}</strong><p>{{ item.email }} · {{ item.subject }}</p>
+{% if perms.teachers.change_teacher %}<a href="{% url 'edit_teacher' item.pk %}">Edit</a>{% endif %}
+{% if perms.teachers.delete_teacher %}<a href="{% url 'delete_teacher' item.pk %}">Delete</a>{% endif %}
+</article>
+{% empty %}<p>No teachers found.</p>{% endfor %}</div>
+{% endblock %}
