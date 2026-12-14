@@ -1,0 +1,556 @@
+# Student Management System
+
+## Project Requirements, Folder Structure and Development Roadmap
+
+> **Master project document:** This README tracks the project purpose,
+> requirements, current implementation, planned final folder structure,
+> and development progress. Update the checklists whenever a feature is
+> completed.
+
+------------------------------------------------------------------------
+
+## 1. Project Overview
+
+The **Student Management System (SMS)** is a web-based application for
+managing student information from one central dashboard.
+
+Authorized users manage students, courses, teachers and attendance.
+The dashboard shows live totals. Reports include enrollment and attendance
+summaries with CSV export. Settings supports profile and password changes.
+
+## 2. Project Objectives
+
+-   Store student information in a structured database.
+-   Provide a central dashboard with working navigation.
+-   Perform Create, Read, Update, and Delete (CRUD) operations on
+    student records.
+-   Search student records by name, roll number, or email.
+-   Display live dashboard statistics based on database records.
+-   Provide a consistent, simple, and responsive user interface.
+-   Develop and test one feature at a time.
+
+## 3. Technology Stack
+
+  -----------------------------------------------------------------------
+  Technology              Purpose                 Project details
+  ----------------------- ----------------------- -----------------------
+  Python                  Main programming        Python 3.11
+                          language                
+
+  Django                  Backend framework,      Django 5.2
+                          routing, views,         
+                          database operations     
+
+  HTML                    Web page structure and  Django templates
+                          forms                   
+
+  CSS                     Styling and page layout Static CSS
+
+  SQLite                  Store application data  `db.sqlite3`
+
+  PyCharm                 Development environment Windows
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 4. Final Structure
+
+Migration contents, IDE files, caches and the virtual environment are omitted.
+Shared styles live in static/css. The project uses Django's built-in User model.
+The shared layout uses a locally hosted Figtree variable font (SIL OFL)
+and decorative Unsplash portraits of a [student](https://images.unsplash.com/photo-1534528741775-53994a69daeb)
+and [teacher](https://images.unsplash.com/photo-1500648767791-00dcc994a43e).
+These stock photos are independent of portal records.
+
+```text
+Student_Management_System/
+├── accounts/
+│   ├── access.py
+│   ├── dashboard.py
+│   ├── management_views.py
+│   ├── test_roles.py
+│   ├── management/commands/setup_gmail.py
+│   ├── mail.py
+│   ├── migrations/
+│   ├── templates/
+│   │   └── accounts/
+│   │       ├── directory.html
+│   │       ├── learner.html
+│   │       ├── teacher.html
+│   │       ├── login.html
+│   │       ├── signup.html
+│   │       ├── reset.html
+│   │       ├── reset_complete.html
+│   │       ├── reset_confirm.html
+│   │       ├── reset_email.txt
+│   │       ├── reset_sent.html
+│   │       ├── reset_subject.txt
+│   │       └── settings.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── attendance/
+│   ├── migrations/
+│   ├── templates/
+│   │   └── attendance/
+│   │       ├── bulk.html
+│   │       ├── history.html
+│   │       └── sheet.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── config/
+│   ├── __init__.py
+│   ├── asgi.py
+│   ├── catalog.py
+│   ├── navigation.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── courses/
+│   ├── migrations/
+│   ├── templates/
+│   │   └── courses/
+│   │       └── list.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── reports/
+│   ├── migrations/
+│   ├── templates/
+│   │   └── reports/
+│   │       └── report.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── fonts/
+│   │   ├── figtree.woff2
+│   │   └── OFL.txt
+│   └── images/
+│       ├── mentor.jpg
+│       └── portrait.jpg
+├── students/
+│   ├── migrations/
+│   ├── templates/
+│   │   └── students/
+│   │       ├── add_student.html
+│   │       ├── edit_student.html
+│   │       ├── home.html
+│   │       ├── student_detail.html
+│   │       └── student_list.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── forms.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── teachers/
+│   ├── migrations/
+│   ├── templates/
+│   │   └── teachers/
+│   │       └── list.html
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── templates/
+│   ├── base.html
+│   ├── collage.html
+│   ├── confirm.html
+│   ├── filters.html
+│   └── record_form.html
+├── README_Student_Management_System.md
+├── browser_check.cjs
+├── browser_check.py
+├── db.sqlite3
+├── manage.py
+└── requirements.txt
+```
+
+## 5. Functional Requirements
+
+### 5.1 Dashboard
+
+-   Display the total number of students using actual database data.
+-   Display useful statistics such as course count and gender counts.
+-   Make dashboard cards and sidebar menu items clickable where a
+    working page exists.
+-   Highlight the currently selected navigation item.
+-   Do not leave non-functional links in the interface. A module that is
+    not developed yet should be marked as **Coming Soon** or temporarily
+    disabled.
+
+### 5.2 Add Student
+
+The form should collect: - Student name - Roll number - Email - Phone
+number - Course - Gender - Address
+
+Requirements: - Required fields must be validated. - Roll number must be
+unique. - Student email is optional and must be unique when supplied. - Show clear success or error
+messages. - Save valid records to the database.
+
+### 5.3 View Students
+
+-   Display all saved students from the database in a table.
+-   Show name, roll number, email, phone, course, and gender.
+-   Provide Edit and Delete actions for each student.
+-   Show a helpful message if there are no student records.
+
+### 5.4 Search Students
+
+-   Search by student name, roll number, or email.
+-   Show matching records.
+-   Provide a way to clear the search.
+-   Show a message when no matching record is found.
+
+### 5.5 Edit Student
+
+-   Open the selected student's existing details in an edit form.
+-   Allow the user to update student information.
+-   Validate updated values.
+-   Prevent duplicate roll numbers and emails belonging to other
+    students.
+-   Save changes and return to the student list with a success message.
+
+### 5.6 Delete Student
+
+-   Identify the selected student record.
+-   Ask the user to confirm before deletion.
+-   Use a POST request for deletion rather than deleting through a
+    simple GET link.
+-   Show a success message after deletion.
+-   Refresh the list so the deleted record no longer appears.
+
+### 5.7 Teachers Module
+
+-   Add, view, edit, delete, and search teacher records.
+
+### 5.8 Courses Module
+
+-   Add, view, edit, and delete courses.
+-   Connect students with courses.
+-   Avoid duplicate course records where appropriate.
+
+### 5.9 Attendance Module
+
+-   Mark student attendance by date.
+-   Store attendance status.
+-   View attendance history.
+-   Calculate attendance summaries.
+
+### 5.10 Reports Module
+
+-   Show student totals and course-wise counts.
+-   Show attendance summaries.
+-   Provide filters and export options if required.
+
+### 5.11 Settings Module
+
+-   Add application and profile settings that have a clearly defined
+    purpose.
+-   Do not display settings controls that do not work.
+
+### 5.12 Authentication and Authorization
+
+-   Provide login and logout.
+-   Protect management pages from unauthenticated access.
+-   Restrict create, update, and delete operations to authorized users.
+
+------------------------------------------------------------------------
+
+## 6. Non-Functional Requirements
+
+-   **Usability:** Navigation, labels, forms, and buttons should be
+    clear.
+-   **Reliability:** Invalid or duplicate data must not be saved.
+-   **Security:** Use Django CSRF protection, validation,
+    authentication, and permission checks.
+-   **Data integrity:** Keep roll numbers and emails unique.
+-   **Maintainability:** Keep models, views, URLs, templates, and CSS
+    organized.
+-   **Responsive design:** Pages should remain usable on desktop and
+    mobile screens.
+-   **Consistency:** Use a common design across all pages.
+
+------------------------------------------------------------------------
+
+## 7. Step-by-Step Development Roadmap
+
+Complete each phase and test it before moving to the next phase.
+
+### Phase 1: Project Foundation
+
+-   [x] Create the Django project.
+-   [x] Create the `students` app.
+-   [x] Register the app in Django settings.
+-   [x] Configure project and app URLs.
+-   [x] Run the development server and open the website.
+
+### Phase 2: Student Database
+
+-   [x] Create the Student model.
+-   [x] Add student fields and uniqueness constraints.
+-   [x] Run migrations.
+-   [x] Register Student in Django Admin.
+-   [x] Verify student records in Admin.
+
+### Phase 3: Student CRUD Operations
+
+-   [x] Create the Add Student form.
+-   [x] Save student data to the database.
+-   [x] Create the Student List page.
+-   [x] Create the Edit Student page and update records.
+-   [x] Add basic Delete functionality.
+-   [x] Improve deletion to use a POST form with confirmation.
+-   [x] Test add, view, edit, and delete with multiple records.
+
+### Phase 4: Search and Validation
+
+-   [x] Search by name.
+-   [x] Search by roll number.
+-   [x] Search by email.
+-   [x] Show a clear no-results message.
+-   [x] Improve duplicate-field validation during editing.
+-   [x] Test empty, invalid, and duplicate input.
+
+### Phase 5: Dashboard and Navigation
+
+-   [x] Connect the Dashboard sidebar item.
+-   [x] Connect the Students sidebar item to the real student list.
+-   [x] Connect Add New Student to the registration form.
+-   [x] Replace sample Total Students with the real database count.
+-   [x] Replace other sample statistics with real calculations or remove
+    them until implemented.
+-   [x] Connect every implemented dashboard card and menu item to its
+    correct page.
+-   [x] Mark unfinished modules as Coming Soon or temporarily disable
+    them.
+-   [x] Verify every visible link and button.
+
+### Phase 6: User Interface and Responsive Design
+
+-   [x] Make dashboard, forms, and tables visually consistent.
+-   [x] Style buttons, alerts, search fields, and tables.
+-   [x] Show the active sidebar item.
+-   [x] Add success and error messages.
+-   [x] Check layout on desktop and mobile screen sizes.
+
+### Phase 7: Authentication and Permissions
+
+-   [x] Add login page.
+-   [x] Add logout.
+-   [x] Protect student management pages.
+-   [x] Restrict sensitive actions to authorized users.
+-   [x] Test access while logged in and logged out.
+
+### Phase 8: Additional Modules
+
+-   [x] Course CRUD, duplicate validation and student enrollment.
+-   [x] Teacher CRUD and search by name, email or subject.
+-   [x] Date-wise attendance, corrections, history and summaries.
+-   [x] Student, course and attendance reports with filters and CSV export.
+-   [x] Profile settings and password change.
+
+### Phase 9: Testing and Finalization
+
+-   [x] Test every page, link, form, and button.
+-   [x] Test add, view, search, edit, and delete from the website.
+-   [x] Test duplicate roll number and email.
+-   [x] Test invalid IDs and missing records.
+-   [x] Test empty search results.
+-   [x] Check that dashboard statistics update after adding or deleting
+    students.
+-   [x] Fix errors and remove unused code.
+-   [x] Write setup instructions in this README.
+
+------------------------------------------------------------------------
+
+### Phase 10: Role-based login
+
+- [x] School-issued accounts, first-login password change and role-based permissions.
+- [x] Restrict attendance writes to assigned teachers and principals.
+- [x] Scope attendance, reports and CSV to linked students.
+
+### Phase 11: School isolation
+
+- [x] School-specific records, identifiers, dashboards, filters and reports.
+
+### Phase 12: Principal dashboard
+
+- [x] School totals, account creation, assignment management and activation.
+
+### Phase 13: Teacher dashboard
+
+- [x] Assigned classes, rosters and class reports.
+
+### Phase 14: Class attendance
+
+- [x] Date and class selection, bulk marking and corrections.
+
+### Phase 15: Student dashboard
+
+- [x] Own calendar, recorded attendance percentage and read-only reports.
+
+### Phase 16: Parent dashboard
+
+- [x] Switch between linked children and open their attendance and reports.
+
+### Role-specific portal and attendance sheet
+
+- [x] Open the signed-in user's dashboard after login. Show the active role
+  and username. Issuing an account keeps the administrator signed in.
+- [x] Group enrollment and today's attendance by class and optional section.
+  Existing class names remain unchanged. Set sections in Add or Edit Student.
+- [x] Administrators can open the full monthly attendance sheet or filter
+  by class and section, including students without marks, and export CSV.
+  The sheet uses current enrollment. A dash means no mark was recorded.
+  Teacher assignments still apply to the entire class, including its sections.
+
+### Future modules
+
+- [ ] Phase 17 — Exams and results
+- [ ] Phase 18 — Study material and homework
+- [ ] Phase 19 — Fees
+- [ ] Phase 20 — Notifications and deployment checks
+
+## 8. Acceptance Checklist
+
+The project will be considered complete when:
+
+-   [x] The dashboard opens without errors.
+-   [x] Every visible navigation option works or is clearly marked
+    Coming Soon.
+-   [x] A user can add a student from the website.
+-   [x] The student list displays records stored in the database.
+-   [x] Search works by name, roll number, and email.
+-   [x] Edit updates the correct student's record.
+-   [x] Delete asks for confirmation and removes the correct record.
+-   [x] Dashboard statistics show actual database values.
+-   [x] Duplicate roll numbers and emails are rejected with clear
+    messages.
+-   [x] Login and access permissions work.
+-   [x] All implemented modules have been tested.
+
+------------------------------------------------------------------------
+
+## 9. Verification snapshot
+
+Phases 1–16 were implemented locally. Django checks passed, no model
+changes were pending, and 30 Django tests passed. A separate Chrome test
+exercised the main workflows with a temporary database and checked page
+width at 375 and 1366 pixels. These checks cover local development only.
+
+## 10. Development Guidelines
+
+1.  Work on one feature at a time.
+2.  Test each feature before starting the next one.
+3.  Prefer small changes to existing code instead of replacing complete
+    files unnecessarily.
+4.  For every code change, specify the exact file and exact function,
+    block, or location to update.
+5.  Provide only the new or modified code snippet when possible.
+6.  Explain what the code does in simple language.
+7.  Do not add non-functional links or buttons.
+8.  Keep a working checkpoint before major changes.
+9.  Update this README checklist when a phase or feature is completed.
+10. Keep the Current Structure section updated until the project is
+    complete.
+
+## 11. Local setup on Windows
+
+From the project root, create a virtual environment if needed.
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python manage.py migrate
+```
+
+For a fresh database, create an administrator with
+`.venv\Scripts\python manage.py createsuperuser`. An existing administrator
+can sign in directly. Back up an existing database before migrating.
+Migration students.0002 converts course text into linked Course records.
+
+```powershell
+.venv\Scripts\python manage.py runserver
+```
+
+Open [Student Portal](http://127.0.0.1:8000/) and sign in.
+On Add or Edit Student, type a course or school class or choose a suggestion.
+Users with the add course permission can create a class by saving a student.
+Student email can be left blank.
+Phone numbers accept 7–15 digits and an optional leading plus.
+The attendance date defaults to the current day in Asia/Kolkata.
+Deleting a student removes their attendance. Reassign students before deleting a course.
+
+### Password recovery
+
+Use **Forgot password?** with the email saved in account settings. The message
+includes the username and a single-use link valid for one hour. Run `.venv\Scripts\python manage.py setup_gmail` once on the server.
+Enter the sender address and a Google App Password at the hidden prompt.
+The command verifies SMTP authentication and stores the secret in plaintext
+in the current user's private profile at `~/.student-portal/gmail.json`.
+Keep this file private. For deployment use EMAIL_HOST, EMAIL_HOST_USER,
+EMAIL_HOST_PASSWORD and DEFAULT_FROM_EMAIL instead (STARTTLS, port 587).
+Localhost reset links must be opened on the computer running the portal.
+
+### Access
+
+Public signup is closed. Sign in again after the authentication backend upgrade.
+The existing superuser manages **My School** in the portal. Only platform
+superusers have access to the global Django admin. Use that admin to rename
+the initial school or create a second school, a non-staff user and a principal
+profile linked to that school. Usernames are globally unique.
+
+1. A principal registers classes, students and teachers.
+2. Open **Accounts** to create a school login. Select a student, a parent’s
+   children, or a teacher and their assigned classes. Provide the temporary
+   password privately. The first sign-in requires a different password.
+3. Use **Manage assignments** to change links, or deactivate unused logins.
+   Ordinary Django group permissions cannot expand portal roles.
+4. Principals and assigned teachers may mark and correct attendance individually
+   or in bulk. The roster and its history follow the student's current class.
+5. Student and parent accounts have read-only access to linked attendance and
+   attendance reports. Percentages use recorded dates only. No marks means
+   no percentage. Academic results and online learning remain future work.
+
+### Verification
+
+```powershell
+.venv\Scripts\python manage.py check
+.venv\Scripts\python manage.py makemigrations --check --dry-run
+.venv\Scripts\python manage.py test
+```
+
+The optional browser test needs Node.js, Google Chrome and Playwright.
+It runs on a temporary test database.
+
+```powershell
+npm install --no-save --package-lock=false playwright
+.venv\Scripts\python browser_check.py
+```
