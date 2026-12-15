@@ -43,7 +43,7 @@ class Students(TestCase):
 
     def test_dashboard(self):
         import re
-        response = self.client.get('/')
+        response = self.client.get('/dashboard/')
         self.assertEqual(response.context['total_students'], 1)
         for url in re.findall('href="(/[^"]*)"', response.content.decode()):
             if not url.startswith('/static/'):
@@ -58,11 +58,11 @@ class Students(TestCase):
 
     def test_counts_and_protected_course(self):
         self.client.post('/add-student/', self.second)
-        self.assertEqual(self.client.get('/').context['total_students'], 2)
+        self.assertEqual(self.client.get('/dashboard/').context['total_students'], 2)
         url = f'/courses/{self.first.course_id}/delete/'
         self.assertContains(self.client.post(url, follow=True), 'Reassign enrolled')
         self.client.post(f'/delete-student/{self.first.pk}/')
-        self.assertEqual(self.client.get('/').context['total_students'], 1)
+        self.assertEqual(self.client.get('/dashboard/').context['total_students'], 1)
 
     def test_csrf(self):
         from django.test import Client

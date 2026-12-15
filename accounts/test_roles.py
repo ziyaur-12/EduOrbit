@@ -33,7 +33,7 @@ class Roles(TestCase):
                 self.assertEqual(self.client.get(url).status_code, 403)
             for url in ('/attendance/mark/', f'/attendance/{self.mark.pk}/edit/', '/add-student/'):
                 self.assertEqual(self.client.post(url, self.data).status_code, 403)
-            for url in ('/attendance/', '/reports/', '/reports/?export=csv', '/'):
+            for url in ('/attendance/', '/reports/', '/reports/?export=csv', '/dashboard/'):
                 self.assertNotContains(self.client.get(url), 'Hidden')
             self.assertContains(self.client.get('/reports/?export=csv'), 'R1,One')
             self.assertNotContains(self.client.get(f'/reports/?student={self.two.pk}'), 'Hidden')
@@ -57,10 +57,12 @@ class Roles(TestCase):
         user = User.objects.create_user('new', password='Temp-example-837')
         Profile.objects.create(user=user, role='student', student=self.one)
         self.client.force_login(user)
+        self.assertTemplateUsed(self.client.get('/'), 'landing.html')
+        self.assertRedirects(self.client.get('/dashboard/'), '/accounts/password/')
         self.assertRedirects(self.client.get('/reports/'), '/accounts/password/')
         self.assertRedirects(self.client.post('/accounts/password/', dict(
             old_password='Temp-example-837', new_password1='Final-example-209',
-            new_password2='Final-example-209')), '/')
+            new_password2='Final-example-209')), '/dashboard/')
         self.assertEqual(self.client.get('/reports/').status_code, 200)
 
     def test_schools_are_separate(self):
@@ -73,7 +75,7 @@ class Roles(TestCase):
         self.assertNotContains(self.client.get('/reports/?export=csv'), 'R1,One')
         self.assertEqual(self.client.get(f'/edit-student/{self.one.pk}/').status_code, 404)
         self.assertEqual(self.client.get(f'/courses/{self.a.pk}/edit/').status_code, 404)
-        self.assertEqual(self.client.get('/').context['total_students'], 1)
+        self.assertEqual(self.client.get('/dashboard/').context['total_students'], 1)
         self.assertIn('student', self.client.post('/attendance/mark/', self.data).context['form'].errors)
         self.client.post('/courses/add/', {'name': 'B'})
         self.assertTrue(Course.objects.filter(name='B', school=school).exists())
@@ -104,7 +106,7 @@ class Roles(TestCase):
         profile.must_change_password = False
         profile.save()
         self.client.force_login(profile.user)
-        self.assertEqual(list(self.client.get('/').context['classes']), [self.a])
+        self.assertEqual(list(self.client.get('/dashboard/').context['classes']), [self.a])
         self.assertEqual(self.client.get(f'/students/?course={self.b.pk}').status_code, 404)
         self.assertEqual(self.client.post(f'/accounts/manage/{profile.pk}/', {'classes': [self.b.pk]}).status_code, 403)
 
@@ -132,10 +134,10 @@ class Roles(TestCase):
         self.login('student', student=self.one)
         for day, status in [(1, 'P'), (2, 'A')]:
             Attendance.objects.create(student=self.one, date=f'2026-12-0{day}', status=status)
-        response = self.client.get('/?month=2026-12&child=' + str(self.two.pk))
+        response = self.client.get('/dashboard/?month=2026-12&child=' + str(self.two.pk))
         self.assertContains(response, '50%')
         self.assertNotContains(response, 'Hidden')
-        self.assertEqual(self.client.get('/?month=2026-11').context['total'], 0)
+        self.assertEqual(self.client.get('/dashboard/?month=2026-11').context['total'], 0)
 
     def test_family(self):
         self.login('principal')
@@ -147,11 +149,11 @@ class Roles(TestCase):
         parent.must_change_password = False
         parent.save()
         self.client.force_login(parent.user)
-        response = self.client.get(f'/?child={extra.pk}')
+        response = self.client.get(f'/dashboard/?child={extra.pk}')
         self.assertEqual(response.context['student'], extra)
         self.assertContains(response, 'Parent dashboard')
         self.assertNotContains(response, 'Hidden')
-        self.assertEqual(self.client.get(f'/?child={self.two.pk}').status_code, 404)
+        self.assertEqual(self.client.get(f'/dashboard/?child={self.two.pk}').status_code, 404)
         self.assertNotContains(self.client.get('/reports/?export=csv'), 'Hidden')
 
     def test_admin_sections(self):
@@ -162,7 +164,7 @@ class Roles(TestCase):
         self.one.save()
         Student.objects.create(course=self.a, section='Y', name='Separate', roll_number='R3')
         Attendance.objects.create(student=self.one, date=today, status='P')
-        sections = self.client.get('/').context['sections']
+        sections = self.client.get('/dashboard/').context['sections']
         first = next(row for row in sections if row['section'] == 'X')
         self.assertEqual((first['total'], first['present'], first['pending']), (1, 1, 0))
         self.assertEqual(next(row for row in sections if row['section'] == 'Y')['pending'], 1)

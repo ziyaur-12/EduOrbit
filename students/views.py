@@ -19,10 +19,7 @@ def welcome(request):
 
 
 # Dashboard
-@login_not_required
 def home(request):
-    if not request.user.is_authenticated:
-        return welcome(request)
     if role(request.user) in ('student', 'parent'):
         return learner_dashboard(request)
     if role(request.user) == 'teacher':

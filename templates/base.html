@@ -13,7 +13,7 @@
 <body class="{% if landing %}landing{% elif not user.is_authenticated %}guest{% endif %}">
 <header>
   <div class="wrap top">
-    <a class="brand" href="{% url 'home' %}">
+    <a class="brand" href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{% url 'welcome' %}{% endif %}">
       <svg width="40" height="38" viewBox="0 0 40 38" aria-hidden="true">
         <path d="M2 6Q12 5 20 12Q28 5 38 6V30Q28 29 20 36Q12 29 2 30Z" fill="#ff7aac" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
         <path d="M20 12V35M7 13L15 16M25 16L33 13" stroke="currentColor" stroke-width="3"/>

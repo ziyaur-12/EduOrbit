@@ -12,11 +12,11 @@ class Access(TestCase):
 
     def test_preview_while_signed_in(self):
         self.client.force_login(User.objects.create_superuser('owner'))
-        self.assertContains(self.client.get('/'), '/welcome/')
+        self.assertContains(self.client.get('/'), '/dashboard/')
         preview = self.client.get('/welcome/')
         self.assertContains(preview, 'Every student')
         self.assertNotContains(preview, 'owner')
-        self.assertTemplateUsed(self.client.get('/'), 'students/home.html')
+        self.assertTemplateUsed(self.client.get('/dashboard/'), 'students/home.html')
 
     def test_public_signup_closed(self):
         self.assertNotContains(self.client.get('/accounts/login/'), '/accounts/signup/')
@@ -24,11 +24,11 @@ class Access(TestCase):
         self.assertFalse(User.objects.exists())
 
     def test_access(self):
-        for url in ('/students/', '/search/', '/add-student/', '/edit-student/1/', '/delete-student/1/'):
+        for url in ('/dashboard/', '/students/', '/search/', '/add-student/', '/edit-student/1/', '/delete-student/1/'):
             self.assertRedirects(self.client.get(url), '/accounts/login/?next=' + url)
         user = User.objects.create_user('reader', password='example123')
         user.user_permissions.add(Permission.objects.get(codename='view_student'))
-        self.assertRedirects(self.client.post('/accounts/login/', {'username': 'reader', 'password': 'example123'}), '/')
+        self.assertRedirects(self.client.post('/accounts/login/', {'username': 'reader', 'password': 'example123'}), '/dashboard/')
         self.assertEqual(self.client.get('/students/').status_code, 403)
         for url in ('/add-student/', '/edit-student/1/', '/delete-student/1/'):
             self.assertEqual(self.client.post(url).status_code, 403)
@@ -43,7 +43,7 @@ class Access(TestCase):
         self.assertEqual(user.first_name, 'Dev')
         self.assertRedirects(self.client.post('/accounts/password/', {
             'old_password': 'example123', 'new_password1': 'New-example-674', 'new_password2': 'New-example-674'
-        }), '/')
+        }), '/dashboard/')
         for url in ('/students/', '/teachers/', '/courses/', '/attendance/', '/reports/'):
             self.assertEqual(self.client.get(url).status_code, 403)
 

@@ -64,7 +64,8 @@ class FirstLogin:
             if request.path_info.startswith('/admin/'):
                 return redirect('home')
             if (getattr(getattr(user, 'profile', None), 'must_change_password', False)
-                    and request.path_info not in (reverse('password'), reverse('logout'))):
+                    and request.path_info not in (reverse('password'), reverse('logout'),
+                                                  reverse('welcome'), reverse('welcome_alias'))):
                 return redirect('password')
         response = self.get_response(request)
         if user.is_authenticated:

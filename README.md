@@ -59,7 +59,7 @@ Migration contents, IDE files, caches and the virtual environment are omitted.
 Shared styles live in static/css. The project uses Django's built-in User model.
 The shared layout uses a locally hosted Figtree variable font (SIL OFL).
 The public homepage shows original illustrations and fictional portal previews.
-Authenticated users continue directly to their own dashboard.
+Opening `/` always shows the public website. Signed-in users can click EduOrbit or Dashboard to open their role-specific dashboard at `/dashboard/`.
 
 ```text
 Student_Management_System/
