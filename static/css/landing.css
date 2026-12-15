@@ -24,6 +24,35 @@ html { scroll-padding-top:85px }
 .tiles img { width:100%; height:auto; display:block; padding:6%; background:var(--blue); border-radius:8px }
 .tiles div:nth-child(2) img { background:var(--pink) }
 .tiles div:nth-child(3) img { background:var(--yellow) }
+.feature-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
+  gap:18px;
+  margin-top:40px;
+}
+.feature-grid article {
+  --accent:#79dbbc;
+  padding:24px;
+  border-radius:16px;
+  background:color-mix(in srgb,var(--accent) 34%,var(--canvas));
+  border:1px solid color-mix(in srgb,var(--accent) 60%,var(--canvas));
+}
+.feature-grid article:nth-child(6n+2) { --accent:#b49aff }
+.feature-grid article:nth-child(6n+3) { --accent:#ffa270 }
+.feature-grid article:nth-child(6n+4) { --accent:var(--blue) }
+.feature-grid article:nth-child(6n+5) { --accent:var(--yellow) }
+.feature-grid article:nth-child(6n) { --accent:var(--pink) }
+.feature-grid svg {
+  display:block; width:48px; height:48px; padding:10px; border-radius:14px;
+  background:var(--accent); fill:none; stroke:#121117; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.feature-grid h3 { font-size:23px; margin:18px 0 8px }
+.feature-grid p { font-size:16px; color:var(--ink) }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .feature-grid article { transition:transform .2s ease }
+  .feature-grid article:hover { transform:translateY(-4px) }
+}
 #portals { background:var(--mist) }
 #portals h2 { margin-bottom:12px }
 .roles:not([hidden]) { display:flex; gap:8px; margin:32px 0 16px; flex-wrap:wrap }

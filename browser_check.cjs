@@ -30,7 +30,12 @@ const assert = require('node:assert/strict');
     };
     await page.emulateMedia({colorScheme:'light'});
     await page.goto('/');
+    assert.equal(await page.locator('#features h3').count(),15);
     await check();
+    await page.emulateMedia({colorScheme:'dark'});
+    await page.waitForSelector('html[data-theme="dark"]');
+    await check();
+    await page.emulateMedia({colorScheme:'light'});
     for (const role of ['Parent','Teacher','Admin','Student']) {
       await page.getByRole('button',{name:role,exact:true}).click();
       await page.locator('#'+role.toLowerCase()+':visible').waitFor();
