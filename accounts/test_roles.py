@@ -82,14 +82,17 @@ class Roles(TestCase):
 
     def test_issue_accounts(self):
         self.login('principal')
+        self.assertRedirects(self.client.get('/admin/auth/user/add/'), '/dashboard/')
+        self.assertEqual(self.client.post('/accounts/manage/new/principal/').status_code, 403)
         url = '/accounts/manage/new/student/'
         data = dict(username='pupil', student=self.one.pk, password1='Example-341-school',
-                    password2='Example-341-school', is_staff='on', role='principal')
+                    password2='Example-341-school', is_staff='on', is_superuser='on', role='principal')
         self.assertRedirects(self.client.post(url, data), '/accounts/manage/')
         p = Profile.objects.get(user__username='pupil')
         self.assertTrue(p.must_change_password)
         self.assertEqual(p.role, 'student')
         self.assertFalse(p.user.is_staff)
+        self.assertFalse(p.user.is_superuser)
         self.assertRedirects(self.client.post(f'/accounts/manage/{p.pk}/toggle/'), '/accounts/manage/')
         self.assertFalse(User.objects.get(pk=p.user_id).is_active)
         self.login('parent')

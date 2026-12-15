@@ -1,13 +1,7 @@
-from smtplib import SMTPException
-
 from django import forms
-from django.conf import settings as django_settings
-from .mail import MissingSender
 from .models import Profile
-from django.contrib.auth.forms import PasswordResetForm, PasswordChangeForm
-from django.template.loader import render_to_string
-from django.contrib.auth.views import PasswordResetView, PasswordChangeView
-from django.core.mail import EmailMessage, get_connection
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.views import PasswordChangeView
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect
@@ -52,33 +46,3 @@ def settings(request):
         messages.success(request, 'Profile saved.')
         return redirect('settings')
     return render(request, 'accounts/settings.html', {'form': form})
-
-
-class EmailResetForm(PasswordResetForm):
-    def send_mail(self, subject_template_name, email_template_name, context,
-                  from_email, to_email, html_email_template_name=None):
-        subject = "".join(render_to_string(subject_template_name, context).splitlines())
-        body = render_to_string(email_template_name, context)
-        message = EmailMessage(subject, body, from_email, [to_email], connection=self.sender)
-        if not message.send():
-            raise OSError("Reset message not accepted")
-
-
-class EmailResetView(PasswordResetView):
-    form_class = EmailResetForm
-
-    def form_valid(self, form):
-        # Connect before looking up the recipient, including unknown addresses.
-        try:
-            with get_connection() as sender:
-                form.sender = sender
-                return super().form_valid(form)
-        except MissingSender:
-            if django_settings.DEBUG and self.request.META.get('REMOTE_ADDR') in ('127.0.0.1', '::1'):
-                form.add_error(None, r"Sender email isn't configured. In the project terminal, run .venv\Scripts\python manage.py setup_gmail once, then try again.")
-            else:
-                form.add_error(None, "Email service unavailable. Contact the portal administrator.")
-            return self.form_invalid(form)
-        except (SMTPException, OSError, ValueError, KeyError):
-            form.add_error(None, "Email service unavailable. Contact the portal administrator.")
-            return self.form_invalid(form)

@@ -6,7 +6,8 @@
 <form method="post">
     {% csrf_token %}
     {{ form.non_field_errors }}
-    <p>{{ form.username.label_tag }}{{ form.username.errors }}{{ form.username }}</p>
+    <div class="password-label">{{ form.username.label_tag }} <a href="{% url 'forgot_username' %}">Forgot username?</a></div>
+    {{ form.username.errors }}{{ form.username }}
     <div class="password-label">{{ form.password.label_tag }}<a href="{% url 'password_reset' %}">Forgot password?</a></div>
     {{ form.password.errors }}
     <div class="password-field">

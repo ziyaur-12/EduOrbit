@@ -1,6 +1,7 @@
 from django.contrib.auth import views as auth
 from django.urls import path, reverse_lazy
-from .views import EmailResetView, settings, FirstPasswordChange
+from . import recovery
+from .views import settings, FirstPasswordChange
 
 from . import management_views as manage
 
@@ -9,14 +10,10 @@ urlpatterns = [
     path('manage/new/<str:kind>/', manage.provision, name='provision'),
     path('manage/<int:pk>/', manage.provision, name='links'),
     path('manage/<int:pk>/toggle/', manage.toggle, name='toggle'),
-    path('reset/', EmailResetView.as_view(
-        template_name='accounts/reset.html',
-        email_template_name='accounts/reset_email.txt',
-        subject_template_name='accounts/reset_subject.txt'), name='password_reset'),
-    path('reset/sent/', auth.PasswordResetDoneView.as_view(
-        template_name='accounts/reset_sent.html'), name='password_reset_done'),
-    path('reset/<uidb64>/<token>/', auth.PasswordResetConfirmView.as_view(
-        template_name='accounts/reset_confirm.html'), name='password_reset_confirm'),
+    path('username/', recovery.request_email, {'username_only': True}, name='forgot_username'),
+    path('reset/', recovery.request_email, name='password_reset'),
+    path('reset/sent/', recovery.verify, name='password_reset_done'),
+    path('reset/password/', recovery.new_password, name='password_reset_confirm'),
     path('reset/complete/', auth.PasswordResetCompleteView.as_view(
         template_name='accounts/reset_complete.html'), name='password_reset_complete'),
     path('settings/', settings, name='settings'),

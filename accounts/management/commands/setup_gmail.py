@@ -35,4 +35,4 @@ class Command(BaseCommand):
             temp.chmod(0o600)
             json.dump({"email": email, "password": password}, stream)
         temp.replace(CONFIG)
-        self.stdout.write(self.style.SUCCESS("Gmail verified. Request a new password reset link."))
+        self.stdout.write(self.style.SUCCESS("Gmail verified. Request a new password reset code."))

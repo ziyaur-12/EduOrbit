@@ -1,7 +1,15 @@
 {% extends 'base.html' %}
 {% block content %}
-<h1>Forgot password?</h1>
-<p>Enter your account email to receive your username and a password reset link.</p>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button>Send reset link</button></form>
+{% if sent %}
+<h1>Check your email</h1>
+<p>If your email matches an active account, you will receive your username. Check your spam folder too.</p>
+<a href="{% url 'password_reset' %}">Forgot password?</a>
+{% else %}
+<h1>{% if username_only %}Forgot username?{% else %}Forgot password?{% endif %}</h1>
+<p>Enter your school account email. We will email you your username{% if not username_only %} and a six-digit reset code{% endif %}.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}
+<button>{% if username_only %}Email my username{% else %}Send reset code{% endif %}</button></form>
+<p>No email linked to your account? Contact your school administrator.</p>
+{% endif %}
 <p><a href="{% url 'login' %}">Back to sign in</a></p>
 {% endblock %}

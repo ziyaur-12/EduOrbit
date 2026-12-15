@@ -509,14 +509,33 @@ Deleting a student removes their attendance. Reassign students before deleting a
 
 ### Password recovery
 
-Use **Forgot password?** with the email saved in account settings. The message
-includes the username and a single-use link valid for one hour. Run `.venv\Scripts\python manage.py setup_gmail` once on the server.
-Enter the sender address and a Google App Password at the hidden prompt.
-The command verifies SMTP authentication and stores the secret in plaintext
-in the current user's private profile at `~/.student-portal/gmail.json`.
-Keep this file private. For deployment use EMAIL_HOST, EMAIL_HOST_USER,
-EMAIL_HOST_PASSWORD and DEFAULT_FROM_EMAIL instead (STARTTLS, port 587).
-Localhost reset links must be opened on the computer running the portal.
+Apply migrations before serving the new recovery pages. Old reset links expire
+when the OTP flow replaces them. The recovery address is the login account's
+email, which may differ from the student record. Accounts without a unique,
+active recovery email need help from the school administrator.
+
+**Forgot username?** emails just the username. **Forgot password?** emails
+the username and a six-digit code. Enter the code in the requesting browser
+and choose a new password within ten minutes. A replacement code invalidates
+the previous one. Each code allows five guesses. Requests are limited to one
+per minute per action and five emails per account per hour.
+
+On Render Free, use Brevo HTTPS instead of SMTP. Verify the sender in Brevo
+and set these private Render environment variables before deploying.
+
+- `BREVO_API_KEY` holds a Brevo API key.
+- `DEFAULT_FROM_EMAIL` holds the verified sender address alone.
+
+Run `python manage.py migrate --noinput` as part of deployment. Test both
+actions with a school test account and check the inbox and spam folder.
+Provider errors appear as "Recovery delivery failed" in server logs. Delivery
+runs in the web process after commit, so interrupted sends require a new request.
+Never commit the key or share codes.
+
+For local Gmail SMTP, leave BREVO_API_KEY unset and run
+`.venv\Scripts\python manage.py setup_gmail`. The command saves the Gmail
+app password in plaintext in the private user profile at
+`~/.student-portal/gmail.json`. Keep this file private.
 
 ### Access
 

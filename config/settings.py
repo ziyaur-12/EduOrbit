@@ -141,7 +141,8 @@ LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'login'
 
-PASSWORD_RESET_TIMEOUT = 3600
+PASSWORD_RESET_TIMEOUT = 600
+BREVO_API_KEY = os.getenv('BREVO_API_KEY', '')
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
@@ -149,7 +150,8 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 10
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'portal@localhost')
-EMAIL_BACKEND = 'accounts.mail.PortalSMTP'
+EMAIL_BACKEND = ('accounts.mail.BrevoBackend' if BREVO_API_KEY or os.getenv('RENDER')
+                 else 'accounts.mail.PortalSMTP')
 
 AUTHENTICATION_BACKENDS = ['accounts.access.PortalBackend']
 

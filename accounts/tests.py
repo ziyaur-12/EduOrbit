@@ -3,6 +3,18 @@ from django.test import TestCase
 
 
 class Access(TestCase):
+    def test_admin_user_creation_requires_superuser(self):
+        url = '/admin/auth/user/add/'
+        self.assertRedirects(self.client.get(url), '/accounts/login/?next=' + url)
+        staff = User.objects.create_user('staff', is_staff=True)
+        staff.user_permissions.add(Permission.objects.get(codename='add_user'))
+        self.client.force_login(staff)
+        self.assertRedirects(self.client.get(url), '/dashboard/')
+        self.assertRedirects(self.client.post(url, {'username': 'another'}), '/dashboard/')
+        self.assertFalse(User.objects.filter(username='another').exists())
+        self.client.force_login(User.objects.create_superuser('owner'))
+        self.assertEqual(self.client.get(url).status_code, 200)
+
     def test_landing(self):
         response = self.client.get('/')
         self.assertTemplateUsed(response, 'landing.html')
@@ -47,28 +59,9 @@ class Access(TestCase):
         for url in ('/students/', '/teachers/', '/courses/', '/attendance/', '/reports/'):
             self.assertEqual(self.client.get(url).status_code, 403)
 
-    def test_reset(self):
-        from django.core import mail
-        User.objects.create_user('reader', 'reader@example.org', 'old-pass123')
-        self.assertContains(self.client.get('/accounts/login/'), 'Forgot password?')
-        for email in ['unknown@example.org', 'reader@example.org']:
-            self.assertRedirects(self.client.post('/accounts/reset/', {'email': email}), '/accounts/reset/sent/')
-        self.assertEqual(len(mail.outbox), 1)
-        message = mail.outbox[0].body
-        self.assertIn('username is reader', message)
-        link = next(line for line in message.splitlines() if line.startswith('http'))
-        with self.settings(PASSWORD_RESET_TIMEOUT=-1):
-            self.assertContains(self.client.get(link), 'Invalid or expired')
-        target = self.client.get(link).url
-        password = 'New-demo-pass-752'
-        self.assertRedirects(self.client.post(target, {'new_password1': password, 'new_password2': password}),
-                             '/accounts/reset/complete/')
-        self.assertContains(self.client.get(link), 'Invalid or expired')
-        self.assertTrue(self.client.login(username='reader', password=password))
-
     def test_missing_sender(self):
         from unittest.mock import patch
-        with patch('accounts.views.get_connection', side_effect=OSError):
+        with patch('accounts.recovery.get_connection', side_effect=OSError):
             response = self.client.post('/accounts/reset/', {'email': 'reader@example.org'})
         self.assertContains(response, 'Email service unavailable')
 

@@ -27,3 +27,15 @@ class Profile(models.Model):
 
     def __str__(self):
         return f'{self.user} · {self.get_role_display()}'
+
+
+class Recovery(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    window_start = models.DateTimeField()
+    sent = models.PositiveSmallIntegerField(default=0)
+    last_username = models.DateTimeField(null=True)
+    last_sent = models.DateTimeField(null=True)
+    challenge = models.CharField(max_length=64, blank=True)
+    digest = models.CharField(max_length=64, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    expires = models.DateTimeField(null=True)
