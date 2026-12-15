@@ -507,6 +507,24 @@ Phone numbers accept 7–15 digits and an optional leading plus.
 The attendance date defaults to the current day in Asia/Kolkata.
 Deleting a student removes their attendance. Reassign students before deleting a course.
 
+### Activity logs
+
+Open **Accounts → Activity logs** as a principal or superuser. Search by
+username, action or record, or filter by category and local date. The page
+shows 25 events at a time for the current school, newest first.
+
+The portal records sign-ins, explicit sign-outs, login pauses, password
+changes, account management, student, teacher and course changes, attendance
+saves and CSV downloads. Bulk attendance produces one class summary. A login
+pause identifies the affected account, not the person who attempted sign-in.
+Passwords, codes and recovery email fields are excluded. Usernames and
+record identifiers are retained, so restrict access to database backups.
+
+Run migrations before deployment. Logging starts after deployment and
+does not reconstruct earlier activity. The log is read-only in the portal.
+It has no automatic expiry. Direct database edits, Django admin changes and
+session timeouts are outside this portal log.
+
 ### Session timeout
 
 All roles stay signed in on the same browser for 24 hours after the last

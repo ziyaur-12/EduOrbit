@@ -1,6 +1,7 @@
 from teachers.models import Teacher
 from accounts.models import School
 from accounts.dashboard import learner_dashboard
+from accounts.activity import record
 from django.contrib.auth.decorators import login_not_required, permission_required
 from accounts.access import students_for, courses_for, school_id, role
 from django.core.exceptions import PermissionDenied
@@ -68,12 +69,16 @@ def student_form(request, id=None):
         name = form.cleaned_data['course_name']
         with transaction.atomic():
             if can_add:
-                course, _ = form.courses.get_or_create(
+                course, created = form.courses.get_or_create(
                     name__iexact=name, defaults={'name': name, 'school_id': student.school_id})
             else:
                 course = get_object_or_404(form.courses, name__iexact=name)
+            if can_add and created:
+                record(request.user, 'record', 'Course created', course.name)
             form.instance.course = course
             form.save()
+            record(request.user, 'record', 'Student updated' if id is not None else 'Student created',
+                   f'Roll {student.roll_number}')
         messages.success(request, 'Student saved.')
         return redirect('student_list')
     page = 'edit_student' if id is not None else 'add_student'
@@ -111,7 +116,9 @@ def delete_student(request, id):
     student = get_object_or_404(students_for(request.user), pk=id)
     if request.method != 'POST':
         return render(request, 'confirm.html', {'object': student, 'back': 'student_list'})
-    student.delete()
+    with transaction.atomic():
+        student.delete()
+        record(request.user, 'record', 'Student deleted', f'Roll {student.roll_number}')
     messages.success(request, 'Student deleted.')
     return redirect('student_list')
 

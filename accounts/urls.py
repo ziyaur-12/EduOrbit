@@ -1,11 +1,12 @@
 from django.contrib.auth import views as auth
 from django.urls import path, reverse_lazy
-from . import recovery, login_otp
+from . import recovery, login_otp, activity
 from .views import settings, FirstPasswordChange
 
 from . import management_views as manage
 
 urlpatterns = [
+    path('activity/', activity.history, name='activity'),
     path('manage/', manage.directory, name='directory'),
     path('manage/new/<str:kind>/', manage.provision, name='provision'),
     path('manage/<int:pk>/', manage.provision, name='links'),

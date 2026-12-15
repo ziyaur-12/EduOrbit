@@ -1,8 +1,10 @@
 from datetime import timedelta
 from math import ceil
 
+from accounts.activity import record
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
@@ -42,6 +44,9 @@ class LimitedAuthenticationForm(AuthenticationForm):
                     row.failures += 1
                     if row.failures == LIMIT:
                         row.expires = timezone.now() + WINDOW
+                        account = User.objects.filter(username=username).first()
+                        if account:
+                            record(account, 'access', 'Sign-in paused after failed attempts')
                     row.save()
                     error = exc
                 else:

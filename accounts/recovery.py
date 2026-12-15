@@ -3,6 +3,7 @@ import secrets
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
+from accounts.activity import record
 from django import forms
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
@@ -152,6 +153,7 @@ def new_password(request):
         else:
             form.save()
             clear_limit(row.user.username)
+            record(row.user, 'access', 'Password reset by email')
             Profile.objects.filter(user=row.user).update(must_change_password=False)
             row.challenge = ''
             row.save(update_fields=['challenge'])

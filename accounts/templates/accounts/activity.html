@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %} | Activity logs{% endblock %}
+{% block content %}
+<a href="{% url 'directory' %}">← School accounts</a>
+<h1>Activity logs</h1>
+<p>Recent changes at your school, newest first. Times are shown in India Standard Time.</p>
+<form method="get" class="filters">
+  {{ form.as_p }}
+  <button>Search</button><a href="{% url 'activity' %}">Clear</a>
+</form>
+<p>{{ page.paginator.count }} event{{ page.paginator.count|pluralize }}</p>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>When</th><th>Username</th><th>Category</th><th>Action</th><th>Details</th></tr></thead>
+<tbody>
+{% for event in page %}
+<tr><td>{{ event.created_at|date:"d M Y, H:i:s" }}</td><td>{{ event.actor }}</td>
+<td>{{ event.get_category_display }}</td><td>{{ event.action }}</td><td>{{ event.target|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="5">No matching activity.</td></tr>{% endfor %}
+</tbody>
+</table>
+</div>
+{% if page.has_other_pages %}
+<p>{% if page.has_previous %}<a href="?{{ params }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+Page {{ page.number }} of {{ page.paginator.num_pages }}
+{% if page.has_next %}<a href="?{{ params }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

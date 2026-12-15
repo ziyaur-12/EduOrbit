@@ -55,3 +55,23 @@ class LoginLimit(models.Model):
     key = models.CharField(max_length=64, primary_key=True)
     failures = models.PositiveSmallIntegerField(default=0)
     expires = models.DateTimeField(db_index=True)
+
+
+class Activity(models.Model):
+    class Category(models.TextChoices):
+        ACCESS = 'access', 'Sign-in & security'
+        ACCOUNT = 'account', 'School accounts'
+        RECORD = 'record', 'School records'
+        ATTENDANCE = 'attendance', 'Attendance'
+        EXPORT = 'export', 'CSV downloads'
+
+    school = models.ForeignKey(School, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    actor = models.CharField(max_length=150)
+    category = models.CharField(max_length=16, choices=Category.choices)
+    action = models.CharField(max_length=80)
+    target = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        indexes = [models.Index(fields=['school', '-created_at', '-id'])]

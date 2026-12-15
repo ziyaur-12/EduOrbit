@@ -1,5 +1,6 @@
 import secrets
 
+from accounts.activity import record
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.forms import UserCreationForm
@@ -146,6 +147,8 @@ def provision(request, kind=None, pk=None):
             profile.save()
         else:
             links.save()
+        record(request.user, 'account', 'Account created' if account else 'Assignments updated',
+               f'{profile.role} · {profile.user.username}')
         messages.success(request, 'Account saved.')
         return redirect('directory')
     return render(request, 'accounts/signup.html', {
@@ -154,10 +157,13 @@ def provision(request, kind=None, pk=None):
 
 
 @require_POST
+@transaction.atomic
 def toggle(request, pk):
     profile = get_object_or_404(managed(request.user), pk=pk)
     profile.user.is_active = not profile.user.is_active
     profile.user.save(update_fields=['is_active'])
+    record(request.user, 'account', 'Activated' if profile.user.is_active else 'Deactivated',
+           profile.user.username)
     messages.success(request, 'Account status updated.')
     return redirect('directory')
 
@@ -176,12 +182,14 @@ def credentials(request, pk, action):
     if confirmation.is_valid() and (email is None or email.is_valid()):
         if email is not None:
             email.save()
+            record(request.user, 'account', 'Recovery email saved', profile.user.username)
             messages.success(request, 'Recovery email saved.')
             return redirect('directory')
         temporary = secrets.token_urlsafe(15)
         profile.user.set_password(temporary)
         profile.user.save(update_fields=['password'])
         clear_limit(profile.user.username)
+        record(request.user, 'account', 'Temporary password issued', profile.user.username)
         profile.must_change_password = True
         profile.save(update_fields=['must_change_password'])
         return render(request, 'accounts/credentials.html', {'profile': profile, 'temporary': temporary})

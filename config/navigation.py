@@ -27,6 +27,6 @@ def menu(request):
     if request.user.has_perm('attendance.view_attendance'):
         items.append(('Reports', 'reports', current == 'reports'))
     if request.user.has_perm('teachers.add_teacher'):
-        items.append(('Accounts', 'directory', current in ('directory', 'links', 'provision')))
+        items.append(('Accounts', 'directory', current in ('directory', 'links', 'provision', 'activity', 'admin_reset', 'admin_email')))
     items.append(('Settings', 'settings', current in ('settings', 'password')))
     return dict(context, navigation=items)

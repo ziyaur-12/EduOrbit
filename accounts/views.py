@@ -1,3 +1,4 @@
+from accounts.activity import record
 from django import forms
 from .login_limit import clear_limit
 from .models import Profile
@@ -30,6 +31,7 @@ class FirstPasswordChange(PasswordChangeView):
     def form_valid(self, form):
         response = super().form_valid(form)
         clear_limit(self.request.user.username)
+        record(self.request.user, 'access', 'Password changed')
         Profile.objects.filter(user=self.request.user).update(must_change_password=False)
         messages.success(self.request, 'Password updated.')
         return response
@@ -51,6 +53,7 @@ def settings(request):
     form = ProfileForm(request.POST if request.method == 'POST' else None, instance=request.user)
     if form.is_valid():
         form.save()
+        record(request.user, 'account', 'Profile saved')
         messages.success(request, 'Profile saved.')
         return redirect('settings')
     return render(request, 'accounts/settings.html', {'form': form})

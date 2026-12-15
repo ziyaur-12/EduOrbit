@@ -1,5 +1,6 @@
 import csv
 
+from accounts.activity import record
 from django.contrib.auth.decorators import permission_required
 from django.db.models import Count, Q
 from django.http import HttpResponse
@@ -28,6 +29,7 @@ def report(request):
         for row in rows:
             writer.writerow([safe_cell(row.roll_number), safe_cell(row.name),
                              safe_cell(row.course.name), row.present, row.absent])
+        record(request.user, 'export', 'Attendance report exported')
         return response
     return render(request, 'reports/report.html', {
         'filters': filters, 'back': 'reports', 'rows': rows, 'courses': courses,

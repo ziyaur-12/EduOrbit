@@ -1,6 +1,7 @@
 import csv
 from calendar import monthrange
 
+from accounts.activity import record
 from django.contrib.auth.decorators import permission_required
 from django.http import HttpResponse
 from django.shortcuts import render
@@ -37,6 +38,7 @@ def monthly(request):
             for student, cells, present, absent in rows:
                 fields = [student.name, student.roll_number, student.course.name, student.section]
                 writer.writerow([*map(safe_cell, fields), *cells, present, absent])
+            record(request.user, 'export', 'Monthly sheet exported', f'{month:%Y-%m}')
             return response
         context.update(days=days, rows=rows, month=month)
     return render(request, 'attendance/sheet.html', context)

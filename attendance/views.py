@@ -1,3 +1,4 @@
+from accounts.activity import record
 from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.core.exceptions import PermissionDenied
@@ -27,7 +28,10 @@ def mark(request, pk=None):
     instance = get_object_or_404(Attendance, student__in=students_for(request.user), pk=pk) if pk is not None else None
     form = MarkForm(request.POST if request.method == 'POST' else None, instance=instance, user=request.user)
     if form.is_valid():
-        form.save()
+        with transaction.atomic():
+            mark = form.save()
+            record(request.user, 'attendance', 'Mark updated' if pk else 'Mark added',
+                   f'{mark.date} · Roll {mark.student.roll_number} · {mark.get_status_display()}')
         messages.success(request, 'Attendance saved.')
         return redirect('attendance')
     return render(request, 'record_form.html', {
@@ -63,6 +67,9 @@ def bulk(request):
                 for student, value in rows:
                     Attendance.objects.update_or_create(
                         student=student, date=day, defaults={'status': value})
+                present = sum(value == 'P' for _, value in rows)
+                record(request.user, 'attendance', 'Class attendance saved',
+                       f'{day} · {course.name} · {present} present, {len(rows) - present} absent')
                 messages.success(request, f'Attendance saved for {len(rows)} students in {course}.')
                 return redirect('attendance')
     return render(request, 'attendance/bulk.html', context)

@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <h1>School accounts</h1>
+<p><a href="{% url 'activity' %}">Activity logs</a></p>
 <p>You are signed in as an administrator. Creating an account keeps you signed in. Sign out before using a new account on this device.</p>
 <div class="actions">
 {% if user.is_superuser %}<a class="button" href="{% url 'provision' 'principal' %}">Create principal account</a>{% endif %}

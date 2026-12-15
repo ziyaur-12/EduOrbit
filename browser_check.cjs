@@ -160,6 +160,10 @@ const assert = require('node:assert/strict');
     await issue('Student','pupil');
     await issue('Parent','family');
     await issue('Teacher','tutor');
+    await click('Activity logs');
+    await page.getByText('Account created').first().waitFor();
+    await check();
+    await click('Accounts');
     await check();
     const switchTo = async (username) => {
       await click('Sign out');
