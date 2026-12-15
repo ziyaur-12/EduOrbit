@@ -3,21 +3,33 @@
 <h1>School accounts</h1>
 <p>You are signed in as an administrator. Creating an account keeps you signed in. Sign out before using a new account on this device.</p>
 <div class="actions">
+{% if user.is_superuser %}<a class="button" href="{% url 'provision' 'principal' %}">Create principal account</a>{% endif %}
 <a class="button" href="{% url 'provision' 'student' %}">Create student account</a>
 <a class="button" href="{% url 'provision' 'parent' %}">Create parent account</a>
 <a class="button" href="{% url 'provision' 'teacher' %}">Create teacher account</a>
 </div>
+<form method="get" role="search">
+  <label for="account-query">Find an account by username, name or student roll number</label>
+  <input id="account-query" type="search" name="q" value="{{ query }}" maxlength="150">
+  <button>Search</button>
+  {% if query %}<a href="{% url 'directory' %}">Clear search</a>{% endif %}
+</form>
 <div class="catalog">
 {% for profile in profiles %}
 <article><strong>{{ profile.user.username }}</strong>
 <p>{{ profile.get_role_display }} · {{ profile.user.is_active|yesno:"Active,Inactive" }}</p>
-{% if profile.role == 'teacher' %}{{ profile.teacher|default:"Unlinked" }} · {{ profile.classes.all|join:", " }}
+{% if profile.role == 'principal' %}{{ profile.user.get_full_name }}
+{% elif profile.role == 'teacher' %}{{ profile.teacher|default:"Unlinked" }} · {{ profile.classes.all|join:", " }}
 {% elif profile.role == 'student' %}{{ profile.student|default:"Unlinked" }} {{ profile.student.roll_number }}
 {% else %}{% for child in profile.children.all %}<p>{{ child }} · {{ child.roll_number }}</p>{% endfor %}{% endif %}
-<p><a href="{% url 'links' profile.pk %}">Manage assignments</a></p>
+<p>Recovery email · {{ profile.user.email|default:"Not set" }}</p>
+{% if profile.must_change_password %}<p>Password change required at next sign-in</p>{% endif %}
+{% if profile.role != 'principal' %}<p><a href="{% url 'links' profile.pk %}">Manage assignments</a></p>{% endif %}
+<p><a href="{% url 'admin_email' profile.pk %}">Change recovery email</a></p>
+<p><a href="{% url 'admin_reset' profile.pk %}">Reset password</a></p>
 <form class="logout" method="post" action="{% url 'toggle' profile.pk %}">{% csrf_token %}
 <button class="ghost">{{ profile.user.is_active|yesno:"Deactivate,Activate" }}</button></form>
 </article>
-{% empty %}<p>No logins issued yet.</p>{% endfor %}
+{% empty %}<p>{% if query %}No matching accounts.{% else %}No logins issued yet.{% endif %}</p>{% endfor %}
 </div>
 {% endblock %}

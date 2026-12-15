@@ -99,10 +99,75 @@ class Roles(TestCase):
         self.assertEqual(self.client.get('/accounts/manage/').status_code, 403)
         self.assertEqual(self.client.post(url, data).status_code, 403)
 
+    def test_principal_creation(self):
+        owner = User.objects.create_superuser('owner', 'owner@example.org', 'Owner-934-test')
+        self.client.force_login(owner)
+        url = '/accounts/manage/new/principal/'
+        data = dict(first_name='School Head', username='head', password1='Example-341-school',
+                    password2='Example-341-school', admin_password='Owner-934-test')
+        self.assertContains(self.client.get('/accounts/manage/'), 'Create principal account')
+        self.assertIn('email', self.client.post(url, data).context['account'].errors)
+        data['email'] = 'head@example.org'
+        self.assertEqual(self.client.post(url, dict(data, admin_password='wrong')).status_code, 200)
+        self.assertFalse(User.objects.filter(username='head').exists())
+        self.assertRedirects(self.client.post(url, data), '/accounts/manage/')
+        head = Profile.objects.get(user__username='head')
+        self.assertEqual(head.role, 'principal')
+        self.assertEqual(head.user.get_full_name(), 'School Head')
+        self.assertFalse(head.user.is_staff or head.user.is_superuser)
+        self.assertTrue(head.must_change_password)
+        self.assertContains(self.client.get('/accounts/manage/'), 'School Head')
+        self.login('principal')
+        self.assertNotContains(self.client.get('/accounts/manage/'), 'School Head')
+        for action in ('reset/', 'email/', 'toggle/', ''):
+            self.assertEqual(self.client.post(f'/accounts/manage/{head.pk}/{action}').status_code, 404)
+
+    def test_assisted_reset(self):
+        actor = self.login('principal').user
+        actor.set_password('Confirm-198-school')
+        actor.save()
+        self.client.force_login(actor)
+        pupil = User.objects.create_user('pupil', password='Original-175')
+        profile = Profile.objects.create(user=pupil, role='student', student=self.one,
+                                         must_change_password=False)
+        url = f'/accounts/manage/{profile.pk}/'
+        self.assertContains(self.client.get('/accounts/manage/?q=R1'), 'pupil')
+        self.assertNotContains(self.client.get('/accounts/manage/?q=R2'), 'pupil')
+        self.assertContains(self.client.post(url+'reset/', {'admin_password': 'wrong'}), 'Check your')
+        pupil.refresh_from_db()
+        self.assertTrue(pupil.check_password('Original-175'))
+        confirm = dict(admin_password='Confirm-198-school')
+        response = self.client.post(url+'reset/', confirm)
+        temporary = response.context['temporary']
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertNotContains(self.client.get(url+'reset/'), temporary)
+        pupil.refresh_from_db()
+        self.assertFalse(pupil.check_password('Original-175'))
+        self.assertTrue(self.client.login(username='pupil', password=temporary))
+        self.assertRedirects(self.client.get('/dashboard/'), '/accounts/password/')
+        self.client.force_login(actor)
+        self.assertRedirects(self.client.post(url+'email/', dict(confirm, email='kid@example.org')),
+                             '/accounts/manage/')
+        pupil.refresh_from_db()
+        self.assertEqual(pupil.email, 'kid@example.org')
+        self.client.force_login(pupil)
+        self.assertRedirects(self.client.post('/accounts/password/', dict(
+            old_password=temporary, new_password1='Final-example-209',
+            new_password2='Final-example-209')), '/dashboard/')
+        self.assertEqual(self.client.post(url+'reset/', confirm).status_code, 403)
+
+    def test_required_recovery_addresses(self):
+        self.login('principal')
+        for kind in ('parent', 'teacher'):
+            response = self.client.post(f'/accounts/manage/new/{kind}/', {})
+            self.assertIn('email', response.context['account'].errors)
+        response = self.client.post('/accounts/settings/', {'email': ''})
+        self.assertIn('email', response.context['form'].errors)
+
     def test_class_assignment(self):
         self.login('principal')
         teacher = Teacher.objects.create(name='Tutor', email='t@example.org')
-        data = dict(username='tutor', teacher=teacher.pk, classes=[self.a.pk],
+        data = dict(username='tutor', email='t@example.org', teacher=teacher.pk, classes=[self.a.pk],
                     password1='Example-341-school', password2='Example-341-school')
         self.assertRedirects(self.client.post('/accounts/manage/new/teacher/', data), '/accounts/manage/')
         profile = Profile.objects.get(user__username='tutor')
@@ -145,7 +210,7 @@ class Roles(TestCase):
     def test_family(self):
         self.login('principal')
         extra = Student.objects.create(name='Sibling', roll_number='R3', course=self.a)
-        data = dict(username='family', children=[self.one.pk, extra.pk],
+        data = dict(username='family', email='family@example.org', children=[self.one.pk, extra.pk],
                     password1='Example-341-school', password2='Example-341-school')
         self.assertRedirects(self.client.post('/accounts/manage/new/parent/', data), '/accounts/manage/')
         parent = Profile.objects.get(user__username='family')

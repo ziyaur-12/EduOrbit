@@ -34,6 +34,12 @@ class FirstPasswordChange(PasswordChangeView):
 
 
 class ProfileForm(UniqueEmailMixin, forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        profile = getattr(self.instance, 'profile', None)
+        self.fields['email'].required = self.instance.is_superuser or (
+            profile is not None and profile.role != 'student')
+
     class Meta:
         model = User
         fields = ('first_name', 'last_name', 'email')

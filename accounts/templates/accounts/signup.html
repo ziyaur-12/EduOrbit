@@ -6,6 +6,7 @@
 <form method="post">{% csrf_token %}
 {{ links.as_p }}
 {{ account.as_p }}
+{{ confirmation.as_p }}
 <button>Save</button> <a href="{% url 'directory' %}">Cancel</a>
 </form>
 {% endblock %}

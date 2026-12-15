@@ -149,6 +149,7 @@ const assert = require('node:assert/strict');
       } else {
         await page.locator('#id_student').selectOption({index:1});
       }
+      if (kind !== 'Student') await fill({email:username+'@example.org'});
       await fill({username,password1:temporary,password2:temporary});
       await click('Save');
       await page.getByText('Account saved.').waitFor();

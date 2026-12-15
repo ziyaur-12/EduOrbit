@@ -545,6 +545,22 @@ superusers have access to the global Django admin. Use that admin to rename
 the initial school or create a second school, a non-staff user and a principal
 profile linked to that school. Usernames are globally unique.
 
+For the default school, sign in as the superuser and open **Accounts → Create
+principal account**. Enter the principal's full name, username, unique recovery
+email and temporary password. Confirm with your own password. The principal
+gets school administration access without Django staff or superuser rights.
+
+New principal, teacher and parent logins require a recovery email. Students may
+leave it blank. Existing accounts are unchanged. Use **Accounts** to search by
+username or student roll number, including linked parents. Verify identity and
+check the role before sharing a username or changing recovery details.
+
+For users without inbox access, choose **Reset password**, confirm your own
+password and share the generated temporary password privately. It appears
+only on the result page. The user must replace it before accessing their
+dashboard. **Change recovery email** updates the login address separately from
+the student or teacher record. Only the superuser can manage principal accounts.
+
 1. A principal registers classes, students and teachers.
 2. Open **Accounts** to create a school login. Select a student, a parent’s
    children, or a teacher and their assigned classes. Provide the temporary
