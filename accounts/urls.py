@@ -1,6 +1,6 @@
 from django.contrib.auth import views as auth
 from django.urls import path, reverse_lazy
-from . import recovery
+from . import recovery, login_otp
 from .views import settings, FirstPasswordChange
 
 from . import management_views as manage
@@ -22,6 +22,7 @@ urlpatterns = [
     path('password/', FirstPasswordChange.as_view(
         template_name='accounts/settings.html', success_url=reverse_lazy('home'),
         extra_context={'password': True}), name='password'),
-    path('login/', auth.LoginView.as_view(template_name='accounts/login.html', redirect_field_name=None, redirect_authenticated_user=True), name='login'),
+    path('login/', login_otp.PortalLogin.as_view(), name='login'),
+    path('login/code/', login_otp.login_code, name='login_code'),
     path('logout/', auth.LogoutView.as_view(), name='logout'),
 ]

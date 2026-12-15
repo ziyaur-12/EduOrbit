@@ -85,6 +85,9 @@ const assert = require('node:assert/strict');
     await click('Back to sign in');
     await fill({username:'testadmin',password:'test-pass-123'});
     await page.getByRole('button',{name:'Sign in',exact:true}).click();
+    await fill({code:'012345'});
+    await check();
+    await click('Verify and sign in');
     await check();
     await palette('dark');
     assert.equal(await theme.locator('[data-icon=dark]').isVisible(),true);
@@ -162,7 +165,10 @@ const assert = require('node:assert/strict');
       await click('Sign out');
       await fill({username,password:username==='testadmin'?'test-pass-123':temporary});
       await page.getByRole('button',{name:'Sign in',exact:true}).click();
-      if (username!=='testadmin') {
+      if (username==='testadmin') {
+        await fill({code:'012345'});
+        await click('Verify and sign in');
+      } else {
         await fill({old_password:temporary,new_password1:'Final-example-712!',new_password2:'Final-example-712!'});
         await click('Save');
         await check();

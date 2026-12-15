@@ -1,3 +1,4 @@
+from accounts.testing import verified_login
 from django.contrib.auth.models import User, Permission
 from django.test import TestCase
 
@@ -20,7 +21,7 @@ class Roles(TestCase):
     def login(self, role, **links):
         user = User.objects.create_user(role)
         profile = Profile.objects.create(user=user, role=role, must_change_password=False, **links)
-        self.client.force_login(user)
+        verified_login(self.client, user)
         return profile
 
     def test_read_only(self):
@@ -101,7 +102,7 @@ class Roles(TestCase):
 
     def test_principal_creation(self):
         owner = User.objects.create_superuser('owner', 'owner@example.org', 'Owner-934-test')
-        self.client.force_login(owner)
+        verified_login(self.client, owner)
         url = '/accounts/manage/new/principal/'
         data = dict(first_name='School Head', username='head', password1='Example-341-school',
                     password2='Example-341-school', admin_password='Owner-934-test')
@@ -126,7 +127,7 @@ class Roles(TestCase):
         actor = self.login('principal').user
         actor.set_password('Confirm-198-school')
         actor.save()
-        self.client.force_login(actor)
+        verified_login(self.client, actor)
         pupil = User.objects.create_user('pupil', password='Original-175')
         profile = Profile.objects.create(user=pupil, role='student', student=self.one,
                                          must_change_password=False)
@@ -145,7 +146,7 @@ class Roles(TestCase):
         self.assertFalse(pupil.check_password('Original-175'))
         self.assertTrue(self.client.login(username='pupil', password=temporary))
         self.assertRedirects(self.client.get('/dashboard/'), '/accounts/password/')
-        self.client.force_login(actor)
+        verified_login(self.client, actor)
         self.assertRedirects(self.client.post(url+'email/', dict(confirm, email='kid@example.org')),
                              '/accounts/manage/')
         pupil.refresh_from_db()

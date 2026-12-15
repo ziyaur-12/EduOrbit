@@ -507,6 +507,24 @@ Phone numbers accept 7–15 digits and an optional leading plus.
 The attendance date defaults to the current day in Asia/Kolkata.
 Deleting a student removes their attendance. Reassign students before deleting a course.
 
+### Administrator sign-in
+
+Before deploying, run `python manage.py migrate --noinput` and confirm that
+every active superuser and principal has a unique working email address
+and that transactional mail is configured. Existing admin sessions must
+sign in again. Use the school login page even when accessing Django admin.
+
+After password verification, enter the six-digit email code in the same
+browser within five minutes. Only the latest code works. After five failed
+attempts or expiry, sign in again. Resends require a one-minute wait and a
+valid pending login. Each administrator can request ten codes per hour.
+Students, parents and teachers keep their existing sign-in flow.
+
+Email is also the password recovery channel. Secure the mailbox with
+independent MFA. If the mailbox is unavailable, the superuser can correct
+a principal's recovery address after verifying identity. The deployment
+owner needs trusted server access to repair a superuser's missing email.
+
 ### Password recovery
 
 Apply migrations before serving the new recovery pages. Old reset links expire

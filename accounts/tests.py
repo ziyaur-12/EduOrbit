@@ -1,3 +1,4 @@
+from accounts.testing import verified_login
 from django.contrib.auth.models import User, Permission
 from django.test import TestCase
 
@@ -12,7 +13,7 @@ class Access(TestCase):
         self.assertRedirects(self.client.get(url), '/dashboard/')
         self.assertRedirects(self.client.post(url, {'username': 'another'}), '/dashboard/')
         self.assertFalse(User.objects.filter(username='another').exists())
-        self.client.force_login(User.objects.create_superuser('owner'))
+        verified_login(self.client, User.objects.create_superuser('owner'))
         self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_landing(self):
@@ -23,7 +24,7 @@ class Access(TestCase):
         self.assertNotContains(response, 'portrait.jpg')
 
     def test_preview_while_signed_in(self):
-        self.client.force_login(User.objects.create_superuser('owner'))
+        verified_login(self.client, User.objects.create_superuser('owner'))
         self.assertContains(self.client.get('/'), '/dashboard/')
         preview = self.client.get('/welcome/')
         self.assertContains(preview, 'Every student')

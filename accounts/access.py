@@ -1,3 +1,4 @@
+from django.contrib.auth import logout
 from django.contrib.auth.backends import ModelBackend
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -60,6 +61,10 @@ class FirstLogin:
 
     def __call__(self, request):
         user = request.user
+        if (user.is_authenticated and role(user) == 'principal'
+                and request.session.get('verified_admin') != user.pk):
+            logout(request)
+            return redirect('login')
         if user.is_authenticated and not user.is_superuser:
             if request.path_info.startswith('/admin/'):
                 return redirect('home')

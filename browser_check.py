@@ -1,5 +1,6 @@
 import os
 import subprocess
+from unittest.mock import patch
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 import django
@@ -14,8 +15,9 @@ from django.test.runner import DiscoverRunner
 
 
 class Browser(StaticLiveServerTestCase):
-    def test_portal(self):
-        User.objects.create_superuser('testadmin', password='test-pass-123')
+    @patch('accounts.login_otp.generate_code', return_value='012345')
+    def test_portal(self, mock_code):
+        User.objects.create_superuser('testadmin', email='owner@example.org', password='test-pass-123')
         subprocess.run(['node', 'browser_check.cjs', self.live_server_url], check=True)
 
 

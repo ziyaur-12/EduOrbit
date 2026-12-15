@@ -1,3 +1,4 @@
+from accounts.testing import verified_login
 from django.contrib.auth.models import User
 from django.test import TestCase
 from .models import Teacher
@@ -5,7 +6,7 @@ from .models import Teacher
 
 class Catalog(TestCase):
     def test_records(self):
-        self.client.force_login(User.objects.create_superuser('admin'))
+        verified_login(self.client, User.objects.create_superuser('admin'))
         data = dict(name='Math', email='t@example.org', subject='Physics')
         self.assertRedirects(self.client.post('/teachers/add/', data), '/teachers/')
         self.assertEqual(self.client.post('/teachers/add/', data).status_code, 200)

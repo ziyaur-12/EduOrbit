@@ -39,3 +39,13 @@ class Recovery(models.Model):
     digest = models.CharField(max_length=64, blank=True)
     attempts = models.PositiveSmallIntegerField(default=0)
     expires = models.DateTimeField(null=True)
+
+
+class LoginChallenge(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    nonce = models.CharField(max_length=64)
+    digest = models.CharField(max_length=64)
+    sent_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    window_start = models.DateTimeField()
+    sent = models.PositiveSmallIntegerField(default=0)

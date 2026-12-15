@@ -1,3 +1,4 @@
+from accounts.testing import verified_login
 from django.test import TestCase
 from django.contrib.auth.models import User
 from students.models import Student
@@ -7,7 +8,7 @@ from .models import Attendance
 
 class Roster(TestCase):
     def setUp(self):
-        self.client.force_login(User.objects.create_superuser('admin'))
+        verified_login(self.client, User.objects.create_superuser('admin'))
         self.course = Course.objects.create(name='Math')
         self.student = Student.objects.create(name='Dev', roll_number='A1', course=self.course)
         self.data = dict(student=self.student.pk, date='2026-01-01', status='P')

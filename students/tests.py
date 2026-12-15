@@ -1,3 +1,4 @@
+from accounts.testing import verified_login
 from django.test import TestCase
 from .models import Student
 
@@ -5,7 +6,7 @@ from .models import Student
 class Students(TestCase):
     def setUp(self):
         from django.contrib.auth.models import User
-        self.client.force_login(User.objects.create_superuser('admin'))
+        verified_login(self.client, User.objects.create_superuser('admin'))
         from courses.models import Course
         course = Course.objects.create(name='Math')
         self.data = dict(name='Asha', roll_number='R1', email='a@example.org',
@@ -68,7 +69,7 @@ class Students(TestCase):
         from django.test import Client
         from django.contrib.auth.models import User
         client = Client(enforce_csrf_checks=True)
-        client.force_login(User.objects.get(username='admin'))
+        verified_login(client, User.objects.get(username='admin'))
         self.assertEqual(client.post(f'/delete-student/{self.first.pk}/').status_code, 403)
 
     def test_school_class_and_optional_email(self):
