@@ -1,4 +1,5 @@
 from django import forms
+from .login_limit import clear_limit
 from .models import Profile
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.views import PasswordChangeView
@@ -28,6 +29,7 @@ class FirstPasswordChange(PasswordChangeView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
+        clear_limit(self.request.user.username)
         Profile.objects.filter(user=self.request.user).update(must_change_password=False)
         messages.success(self.request, 'Password updated.')
         return response

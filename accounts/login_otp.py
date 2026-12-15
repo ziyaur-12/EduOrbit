@@ -17,6 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 
 from .access import role
+from .login_limit import LimitedAuthenticationForm
 from .models import LoginChallenge
 from .recovery import CodeForm
 
@@ -82,6 +83,15 @@ class PortalLogin(LoginView):
     template_name = 'accounts/login.html'
     redirect_field_name = None
     redirect_authenticated_user = True
+
+    authentication_form = LimitedAuthenticationForm
+
+    def form_invalid(self, form):
+        response = super().form_invalid(form)
+        if form.retry_after:
+            response.status_code = 429
+            response['Retry-After'] = str(form.retry_after)
+        return response
 
     def form_valid(self, form):
         user = form.get_user()

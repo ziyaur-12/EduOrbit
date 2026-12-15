@@ -17,6 +17,7 @@ from django.utils.crypto import salted_hmac
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 
+from .login_limit import clear_limit
 from .models import Profile, Recovery
 
 logger = logging.getLogger(__name__)
@@ -150,6 +151,7 @@ def new_password(request):
             form.add_error('new_password1', 'Choose a different password.')
         else:
             form.save()
+            clear_limit(row.user.username)
             Profile.objects.filter(user=row.user).update(must_change_password=False)
             row.challenge = ''
             row.save(update_fields=['challenge'])

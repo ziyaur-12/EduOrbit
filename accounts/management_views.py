@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 
 from teachers.models import Teacher
 from .access import courses_for, role, school_id, students_for
+from .login_limit import clear_limit
 from .models import Profile
 from .views import UniqueEmailMixin
 
@@ -180,6 +181,7 @@ def credentials(request, pk, action):
         temporary = secrets.token_urlsafe(15)
         profile.user.set_password(temporary)
         profile.user.save(update_fields=['password'])
+        clear_limit(profile.user.username)
         profile.must_change_password = True
         profile.save(update_fields=['must_change_password'])
         return render(request, 'accounts/credentials.html', {'profile': profile, 'temporary': temporary})

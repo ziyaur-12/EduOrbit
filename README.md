@@ -507,6 +507,26 @@ Phone numbers accept 7–15 digits and an optional leading plus.
 The attendance date defaults to the current day in Asia/Kolkata.
 Deleting a student removes their attendance. Reassign students before deleting a course.
 
+### Session timeout
+
+All roles stay signed in on the same browser for 24 hours after the last
+request. Closing the browser keeps the session if cookies are retained.
+After expiry, the next protected request requires a new sign-in, including
+email verification for administrators. Sign out before leaving a shared device.
+
+### Password attempt limits
+
+All roles share the same policy. Five incorrect passwords within a 15-minute
+window pause sign-in for that username for 15 minutes from the fifth failure.
+Further attempts do not extend the pause. The response includes a Retry-After
+header. The limit follows the username across browsers and servers. Unknown
+names get the same treatment. Expired counters are removed during login.
+
+A correct password before lockout clears the counter. Administrator OTP
+verification still applies. During a pause, use Forgot password or ask the
+school administrator for a temporary password. Completing either reset clears
+the pause. This limit does not restrict attempts spread across different names.
+
 ### Administrator sign-in
 
 Before deploying, run `python manage.py migrate --noinput` and confirm that

@@ -53,7 +53,12 @@ class RecoveryTests(TestCase):
         self.assertContains(Client().post('/accounts/reset/sent/', {'code': code}), 'Invalid')
         self.assertRedirects(self.verify(code), url)
         self.assertContains(self.verify(code), 'Invalid')
+        from .login_limit import login_key
+        from .models import LoginLimit
+        LoginLimit.objects.create(key=login_key('reader'), failures=5,
+                                  expires=timezone.now() + timedelta(minutes=15))
         self.assertRedirects(self.client.post(url, data), '/accounts/reset/complete/')
+        self.assertFalse(LoginLimit.objects.exists())
         self.assertRedirects(self.client.post(url, data), '/accounts/reset/')
         self.assertTrue(self.client.login(username='reader', password=password))
 

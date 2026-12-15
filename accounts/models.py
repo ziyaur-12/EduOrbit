@@ -49,3 +49,9 @@ class LoginChallenge(models.Model):
     attempts = models.PositiveSmallIntegerField(default=0)
     window_start = models.DateTimeField()
     sent = models.PositiveSmallIntegerField(default=0)
+
+
+class LoginLimit(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    failures = models.PositiveSmallIntegerField(default=0)
+    expires = models.DateTimeField(db_index=True)
