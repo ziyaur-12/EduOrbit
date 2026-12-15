@@ -507,6 +507,51 @@ Phone numbers accept 7–15 digits and an optional leading plus.
 The attendance date defaults to the current day in Asia/Kolkata.
 Deleting a student removes their attendance. Reassign students before deleting a course.
 
+### Encrypted school backups
+
+Run from the project root on a trusted computer with the virtual environment
+active. Keep the code version used to create each archive. This manual tool
+does not run on Render or schedule automatic backups.
+
+```powershell
+python -m pip install -r requirements-backup.txt
+python school_backup.py backup --supabase
+```
+
+Paste the complete Supabase PostgreSQL session pooler URI (port 5432,
+password URL-encoded) at the hidden prompt. Use a unique passphrase of at
+least 16 characters and store it separately in a password manager. Losing it
+makes the backup unusable. For a local-only snapshot omit --supabase.
+
+Each archive is encrypted with AES-GCM and a scrypt-derived key. Before
+writing it, the tool decrypts the data and restores it into an isolated
+in-memory SQLite database, checking foreign keys and model counts. The
+whole dataset must fit in memory. Copy the encrypted .eduorbit file from
+backups/ to separate private storage. Never commit archives or credentials.
+
+Replace the example filename with your actual archive path.
+
+```powershell
+python school_backup.py verify backups/example.eduorbit
+python school_backup.py restore backups/example.eduorbit --sqlite backups/review.sqlite3
+```
+
+The SQLite review copy contains readable personal data and password hashes.
+Protect it and remove it after review. For PostgreSQL recovery use
+`python school_backup.py restore backups/example.eduorbit --supabase`.
+Supply a **new empty** destination session pooler URL. The tool refuses
+existing tables. If restoration fails, leave production untouched and retry
+with another empty destination. Test login, roles, links, attendance and
+reports privately before switching Render. Pause writes during a planned
+cutover so changes after the snapshot are not lost.
+
+Scope covers Django users, groups, school profiles, courses, students,
+teachers, attendance and portal activity across all schools. Sessions, OTPs,
+login limits, Django admin history, custom database objects, Supabase Auth,
+Storage, uploaded files and deployment secrets are excluded. This is a
+logical application backup. Keep separate infrastructure recovery records.
+Run `python backup_checks.py` for a disposable SQLite round-trip test.
+
 ### Activity logs
 
 Open **Accounts → Activity logs** as a principal or superuser. Search by

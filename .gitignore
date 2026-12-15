@@ -8,3 +8,7 @@ media/
 node_modules/
 .local-mail/
 staticfiles/
+backups/
+*.eduorbit
+*.sqlite3
+*.sqlite3-*

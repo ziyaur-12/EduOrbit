@@ -6,16 +6,16 @@ from django.db import migrations, models
 
 def link_courses(apps, schema_editor):
     Course = apps.get_model('courses', 'Course')
-    for student in apps.get_model('students', 'Student').objects.all():
+    for student in apps.get_model('students', 'Student').objects.using(schema_editor.connection.alias).all():
         name = student.old_course.strip() or 'Unassigned'
-        student.course, _ = Course.objects.get_or_create(name__iexact=name, defaults={'name': name})
-        student.save(update_fields=['course'])
+        student.course, _ = Course.objects.using(schema_editor.connection.alias).get_or_create(name__iexact=name, defaults={'name': name})
+        student.save(using=schema_editor.connection.alias, update_fields=['course'])
 
 
 def restore_names(apps, schema_editor):
-    for student in apps.get_model('students', 'Student').objects.select_related('course'):
+    for student in apps.get_model('students', 'Student').objects.using(schema_editor.connection.alias).select_related('course'):
         student.old_course = student.course.name
-        student.save(update_fields=['old_course'])
+        student.save(using=schema_editor.connection.alias, update_fields=['old_course'])
 
 
 class Migration(migrations.Migration):

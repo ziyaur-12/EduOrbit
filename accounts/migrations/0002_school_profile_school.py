@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 
 def seed_school(apps, schema_editor):
-    apps.get_model('accounts', 'School').objects.get_or_create(pk=1, defaults={'name': 'My School'})
+    apps.get_model('accounts', 'School').objects.using(schema_editor.connection.alias).get_or_create(pk=1, defaults={'name': 'My School'})
 
 
 class Migration(migrations.Migration):
