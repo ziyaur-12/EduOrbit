@@ -26,6 +26,7 @@
 <div class="cards">
 <a href="{% url 'teachers' %}">Teachers<b>{{ total_teachers }}</b></a>
 <a href="{% url 'directory' %}">School accounts</a>
+{% if user.is_superuser %}<a href="{% url 'backups' %}">Backup &amp; Recovery</a>{% endif %}
 <a href="{% url 'attendance' %}">Attendance history</a>
 <a href="{% url 'reports' %}">School reports</a>
 </div>

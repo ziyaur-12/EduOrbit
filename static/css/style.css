@@ -279,3 +279,13 @@ nav [aria-current],.cards a::after { color:#121117 }
   .class-overview td:last-child { grid-column:1/-1; border:0; background:var(--mist) }
   .class-overview td:last-child::before { display:none }
 }
+
+.backup-summary { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; background:var(--mist); padding:24px; border-radius:12px }
+.backup-summary p { margin:6px 0 0 }
+.backup-tools { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:20px; align-items:start }
+.backup-tools form { min-width:0 }
+.backup-tools h2 { margin-top:0 }
+.backup-tools input[type=checkbox] { width:auto; accent-color:var(--pink) }
+.backup-tools p:has(input[type=checkbox]) { display:flex; flex-direction:row-reverse; align-items:start; gap:10px; justify-content:start; flex-wrap:wrap }
+.backup-tools label[for=id_open-confirm_restore] { flex:1 }
+.backup-preview { margin-bottom:32px }

@@ -75,3 +75,18 @@ class Activity(models.Model):
     class Meta:
         ordering = ['-created_at', '-pk']
         indexes = [models.Index(fields=['school', '-created_at', '-id'])]
+
+
+class Backup(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    creator = models.CharField(max_length=150)
+    archive = models.BinaryField()
+    size = models.PositiveIntegerField()
+    records = models.PositiveIntegerField()
+
+    class Meta:
+        ordering = ['-pk']
+
+    @property
+    def filename(self):
+        return f'eduorbit-{self.created_at:%Y%m%d-%H%M%S}-{self.pk}.eduorbit'

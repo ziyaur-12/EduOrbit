@@ -507,6 +507,38 @@ Phone numbers accept 7–15 digits and an optional leading plus.
 The attendance date defaults to the current day in Asia/Kolkata.
 Deleting a student removes their attendance. Reassign students before deleting a course.
 
+### Dashboard backups
+
+After applying migrations, sign in as a superuser and open **Dashboard →
+School management → Backup & Recovery**. Principals and other roles cannot
+open the page. Backups include all schools and account password hashes.
+
+1. Enter your current login password and a different backup passphrase
+   (16+ characters) twice. Click **Create encrypted backup**.
+2. Download the latest archive or select an earlier download from the
+   history. Store a separate copy privately. Website backups use space in
+   the same database as the school records and are retained until removed
+   by the database operator. They cannot protect against loss of that
+   database without a separate copy. No automatic backups are scheduled.
+3. Select a saved entry or upload a trusted .eduorbit file, including one
+   created by the offline tool. Enter the administrator password and the
+   archive passphrase. Preview shows counts and up to 50 student rows.
+   A preview does not verify the entire database can be restored.
+4. Confirm the privacy warning and choose **Restore SQLite copy** to download
+   a separate, unencrypted database. Protect this file and remove it after
+   review. No existing records are replaced.
+5. Optional PostgreSQL recovery requires a separate empty project. Configure
+   BACKUP_RESTORE_URL privately on the server with that project's session
+   pooler URI. Never use the live URL. The additional restore button appears
+   only when configured. Check the destination after the operation, remove
+   the variable and verify the data before manually switching databases.
+   If the process times out, inspect the target before attempting another
+   restore. Use a fresh destination if partially initialized.
+
+Web limits are 5 MiB encrypted and 16 MiB expanded. For larger datasets or
+a website outage, use the offline instructions below. Neither the backup
+history nor existing archives are included in new snapshots.
+
 ### Encrypted school backups
 
 Run from the project root on a trusted computer with the virtual environment

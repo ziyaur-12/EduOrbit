@@ -45,12 +45,18 @@ def encrypt(data, password):
     return HEADER + salt + nonce + cipher(password, salt).encrypt(nonce, zlib.compress(data), HEADER)
 
 
-def decrypt(blob, password):
+def decrypt(blob, password, *, limit=None):
     if not blob.startswith(HEADER) or len(blob) < len(HEADER) + 44:
         raise ValueError('Invalid backup')
     payload = blob[len(HEADER):]
     compressed = cipher(password, payload[:16]).decrypt(payload[16:28], payload[28:], HEADER)
-    return zlib.decompress(compressed)
+    if limit is None:
+        return zlib.decompress(compressed)
+    stream = zlib.decompressobj()
+    data = stream.decompress(compressed, limit + 1)
+    if len(data) > limit or not stream.eof or stream.unused_data:
+        raise ValueError('Invalid or oversized archive')
+    return data
 
 
 def snapshot():
@@ -86,7 +92,10 @@ def restore(data, alias):
 
 
 def postgres():
-    url = getpass.getpass('Supabase session pooler URL (hidden): ').strip()
+    return postgres_config(getpass.getpass('Supabase session pooler URL (hidden): ').strip())
+
+
+def postgres_config(url):
     if not url.startswith(('postgresql://', 'postgres://')):
         raise ValueError('Invalid URL')
     config = dj_database_url.parse(url)

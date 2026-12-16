@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %} | Backup &amp; Recovery{% endblock %}
+{% block content %}
+<a href="{% url 'home' %}">← Dashboard</a>
+<h1>Backup &amp; Recovery</h1>
+<section class="backup-summary">
+  <div><strong>Last website backup</strong>
+  <p>{% if latest %}{{ latest.created_at|date:"j M Y, g:i A" }} IST · {{ latest.records }} records{% else %}No website backups yet{% endif %}</p></div>
+  {% if latest %}<a class="button" href="{% url 'backup_download' latest.pk %}">Download latest</a>{% endif %}
+</section>
+<p>Superuser access · Includes all schools. Save a separate encrypted copy away from this database and keep its passphrase in a password manager.</p>
+{% if preview %}
+<section class="backup-preview">
+<h2>Backup preview</h2>
+<div class="cards">
+<article>Students<b>{{ preview.student_count }}</b></article>
+<article>Teachers<b>{{ preview.teachers }}</b></article>
+<article>Accounts<b>{{ preview.accounts }}</b></article>
+<article>Attendance marks<b>{{ preview.attendance }}</b></article>
+</div>
+<p>{{ preview.total }} total records across all schools. Showing up to 50 students.</p>
+<div class="scroll"><table>
+<thead><tr><th>Student</th><th>Roll number</th><th>Class</th><th>Section</th></tr></thead>
+<tbody>{% for name, roll, course, section in preview.students %}
+<tr><td>{{ name }}</td><td>{{ roll }}</td><td>{{ course }}</td><td>{{ section|default:"—" }}</td></tr>
+{% empty %}<tr><td colspan="4">No students in this backup.</td></tr>{% endfor %}</tbody>
+</table></div>
+<p><a href="{% url 'backups' %}">Close preview</a></p>
+</section>
+{% endif %}
+<div class="backup-tools">
+<form method="post">{% csrf_token %}
+<h2>Create backup</h2>
+<p>Save an encrypted snapshot of accounts, classes, students, teachers, attendance and activity. Files and photos are excluded.</p>
+{{ create.as_p }}
+<button name="action" value="create">Create encrypted backup</button>
+</form>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<h2>Preview or restore</h2>
+<p>Open an encrypted backup. Restoring creates a separate database and leaves live records unchanged.</p>
+{{ open_form.as_p }}
+<div class="actions">
+<button name="action" value="preview">Preview backup</button>
+<button class="ghost" name="action" value="sqlite">Restore SQLite copy</button>
+{% if postgres %}<button class="ghost" name="action" value="postgres">Restore to empty PostgreSQL</button>{% endif %}
+</div>
+</form>
+</div>
+<h2>Backup history</h2>
+<p>Backups created here stay in this database. Files created on your computer can be opened above.</p>
+<div class="scroll"><table>
+<thead><tr><th>Created (IST)</th><th>Created by</th><th>Records</th><th>Size</th><th>Encrypted file</th></tr></thead>
+<tbody>{% for item in history %}
+<tr><td>{{ item.created_at|date:"j M Y, g:i A" }}</td><td>{{ item.creator }}</td><td>{{ item.records }}</td><td>{{ item.size|filesizeformat }}</td>
+<td><a href="{% url 'backup_download' item.pk %}">Download</a></td></tr>
+{% empty %}<tr><td colspan="5">Create your first backup to see it here.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

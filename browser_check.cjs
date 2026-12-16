@@ -93,6 +93,13 @@ const assert = require('node:assert/strict');
     assert.equal(await theme.locator('[data-icon=dark]').isVisible(),true);
     await theme.click();
     await palette('light');
+    await click('Backup & Recovery');
+    await check();
+    await fill({'new-admin_password':'test-pass-123', 'new-passphrase':'test-only-phrase-574',
+                'new-confirm':'test-only-phrase-574'});
+    await click('Create encrypted backup');
+    await page.getByText('Download latest').waitFor();
+    await check();
     await click('Courses');
     await click('Add course');
     await fill({name:'Math'});
