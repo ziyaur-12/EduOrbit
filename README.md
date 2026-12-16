@@ -1,5 +1,7 @@
 # Student Management System
 
+[Open Student Portal](https://eduorbit-ovt5.onrender.com/) and select **Sign in** to access your dashboard.
+
 ## Project Requirements, Folder Structure and Development Roadmap
 
 > **Master project document:** This README tracks the project purpose,
@@ -499,7 +501,7 @@ Migration students.0002 converts course text into linked Course records.
 .venv\Scripts\python manage.py runserver
 ```
 
-Open [Student Portal](http://127.0.0.1:8000/) and sign in.
+For local testing, open [the local portal](http://127.0.0.1:8000/) while the development server is running.
 On Add or Edit Student, type a course or school class or choose a suggestion.
 Users with the add course permission can create a class by saving a student.
 Student email can be left blank.
